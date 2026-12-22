@@ -647,8 +647,8 @@ function choices(it,opts,skill,label,why,hint,q,v){
   return[el("div",{class:"opts"+(opts.every(o=>o.length<13)?" two":"")},bs),el("div",{},check),box];
 }
 function choiceQ(it,skill){
-  frame([el("p",{class:"q"},it.q),el("div",{},hear("Hear the question",it.q)),
-    ...choices(it,it.o,skill,it.q+" → "+it.o[0],it.why,"Not that one. Read it once more, slowly, and try again.",it.q)]);
+  frame([el("p",{class:"q"},it.q),it.v?picture(it.v):null,el("div",{},hear("Hear the question",it.q)),
+    ...choices(it,it.o,skill,it.q+" → "+it.o[0],it.why,"Not that one. Read it once more, slowly, and try again.",it.q,it.v)]);
 }
 /* shared tile builder for spelling and word order */
 function tiles(answer,extra,isWord,onEnd,hint){
@@ -791,8 +791,10 @@ function finish(){
   show(el("div",{class:"home"},
     el("div",{class:"hero"},animal(c.a,c.c,10,9)),
     el("div",{class:"card stack"},el("h1",{},"It's a "+A.n.toLowerCase()+"!"),el("p",{},note),
-      el("p",{class:"q"},A.f),el("div",{},hear("Hear it",A.f)),el("div",{},btn("Put it in my zoo",home)))));
+      el("p",{class:"q"},A.f),el("div",{},hear("Hear it",A.f)),handsOn(),el("div",{},btn("Put it in my zoo",home)))));
 }
+/* one thing to do away from the screen */
+function handsOn(){const t=any(HANDS[S.track]);return el("div",{class:"fb ok stack",style:"gap:6px"},el("h3",{},"✋ Now try it for real"),el("p",{},t),el("div",{},hear("Hear it",t)))}
 function entryBody(j){
   if(!j.ink)return el("p",{class:"txt"},j.text||"");
   const cv=el("canvas",{class:"ink",style:"touch-action:auto;height:auto;aspect-ratio:"+j.w+"/"+j.h});
@@ -871,9 +873,10 @@ function parent(tr=S.track){
 }
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
 </script>
-<script src="math.js?v=3"></script>
+<script src="math.js?v=4"></script>
 <script src="chess.js?v=4"></script>
 <script src="little.js?v=1"></script>
+<script src="more.js?v=1"></script>
 <script>home();</script>
 </body>
 </html>

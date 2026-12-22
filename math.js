@@ -105,6 +105,7 @@ const SVGNS="http://www.w3.org/2000/svg";
 function sv(tag,at,...kids){const e=document.createElementNS(SVGNS,tag);for(const k in at)if(at[k]!=null)e.setAttribute(k,at[k]);e.append(...kids);return e}
 const INK="#15302e",BLUE="#3d86dc",SUN="#ffc53d",CORAL="#f26b3a",PALE="#e6eeec";
 function picture(v){
+  /* place-value colors follow the Montessori stamp game: ones green, tens blue, hundreds red */
   const[k,...p]=v,g=[];let w=300,h=110,label="picture";
   const dot=(x,y,c,r=11)=>g.push(sv("circle",{cx:x,cy:y,r,fill:c}));
   const txt=(x,y,t,s=16)=>g.push(sv("text",{x,y,"text-anchor":"middle","font-size":s,"font-weight":700,fill:INK},""+t));
@@ -113,9 +114,9 @@ function picture(v){
   else if(k==="cross"){const[a,b]=p;h=60;w=a*30+20;for(let i=0;i<a;i++){const x=22+i*30;dot(x,30,i<a-b?BLUE:"#c9d6d4");if(i>=a-b)g.push(sv("path",{d:`M${x-11} 19l22 22m0-22l-22 22`,stroke:INK,"stroke-width":3}))}label=a+" dots, "+b+" crossed out"}
   else if(k==="ten"){w=190;h=84;for(let i=0;i<10;i++){const x=6+i%5*36,y=6+(i/5|0)*36;g.push(sv("rect",{x,y,width:36,height:36,fill:"#fff",stroke:INK,"stroke-width":2}));if(i<p[0])dot(x+18,y+18,BLUE)}label="ten frame with "+p[0]+" dots"}
   else if(k==="blocks"){const[H,T,O]=p;let x=6;h=112;const cell=(x,y,c)=>g.push(sv("rect",{x,y,width:10,height:10,fill:c,stroke:"#fff","stroke-width":1}));
-    for(let i=0;i<H;i++){for(let a=0;a<100;a++)cell(x+a%10*10,6+(a/10|0)*10,CORAL);x+=110}
+    for(let i=0;i<H;i++){for(let a=0;a<100;a++)cell(x+a%10*10,6+(a/10|0)*10,"#d23b2f");x+=110}
     for(let i=0;i<T;i++){for(let a=0;a<10;a++)cell(x,6+a*10,BLUE);x+=16}x+=8;
-    for(let i=0;i<O;i++)cell(x+(i/5|0)*16,6+(i%5)*18,"#c98d00");w=x+40;label=[H&&H+" hundreds",T+" tens",O+" ones"].filter(Boolean).join(", ")}
+    for(let i=0;i<O;i++)cell(x+(i/5|0)*16,6+(i%5)*18,"#2e9e44");w=x+40;label=[H&&H+" hundreds",T+" tens",O+" ones"].filter(Boolean).join(", ")}
   else if(k==="groups"||k==="array"){const[r,c]=p;if(k==="groups"){h=80;const s=Math.max(64,Math.min(c,5)*18+16);w=r*(s+8)+8;for(let i=0;i<r;i++){const x=8+i*(s+8);g.push(sv("rect",{x,y:8,width:s,height:64,rx:20,fill:PALE,stroke:"#8aa5a1","stroke-width":2}));for(let j=0;j<c;j++)dot(x+17+j%5*18,c>5?28+(j/5|0)*24:40,CORAL,7)}}
     else{const d=r>5?20:26;w=c*d+16;h=r*d+12;for(let i=0;i<r;i++)for(let j=0;j<c;j++)dot(8+d/2+j*d,6+d/2+i*d,i%2?BLUE:CORAL,d*.36)}label=r+(k==="array"?" rows":" groups")+" of "+c}
   else if(k==="clock"){const[H,M]=p;w=h=210;g.push(sv("circle",{cx:105,cy:105,r:98,fill:"#fff",stroke:INK,"stroke-width":5}));
@@ -127,6 +128,9 @@ function picture(v){
   else if(k==="ruler"){const[a,b]=p;w=420;h=96;g.push(sv("rect",{x:20+a*38,y:10,width:(b-a)*38,height:18,fill:CORAL}),sv("rect",{x:10,y:34,width:400,height:52,fill:"#ffe9ab",stroke:INK,"stroke-width":2}));for(let i=0;i<=10;i++){g.push(sv("line",{x1:20+i*38,y1:34,x2:20+i*38,y2:54,stroke:INK,"stroke-width":2}));txt(20+i*38,76,i)}label="a ribbon above a ruler, from "+a+" to "+b}
   else if(k==="poly"){w=h=150;const n=p[0];if(!n)dot(75,75,CORAL,60);else g.push(sv("polygon",{points:Array.from({length:n},(_,i)=>{const a=(i+(n%2?0:.5))*2*Math.PI/n;return[75+66*Math.sin(a),(n===3?86:75)-66*Math.cos(a)].map(z=>z.toFixed(1)).join()}).join(" "),fill:CORAL,stroke:INK,"stroke-width":3}));label="a shape"}
   else if(k==="bar"){const[c,n]=p;w=340;h=64;for(let i=0;i<n;i++)g.push(sv("rect",{x:6+i*328/n,y:6,width:328/n,height:52,fill:i<c?SUN:"#fff",stroke:INK,"stroke-width":3}));label="a bar in "+n+" equal parts, "+c+" colored"}
+  else if(k==="gram"){w=h=110;label={noun:"a large black triangle",verb:"a large red circle",adjective:"a dark blue triangle",adverb:"a small orange circle",pronoun:"a tall purple triangle",preposition:"a green crescent",conjunction:"a pink bar"}[p[0]];
+    g.push({noun:()=>sv("polygon",{points:"55,8 104,98 6,98",fill:"#1d1d1d"}),verb:()=>sv("circle",{cx:55,cy:55,r:47,fill:"#d8322a"}),adjective:()=>sv("polygon",{points:"55,20 94,92 16,92",fill:"#1f3f9c"}),adverb:()=>sv("circle",{cx:55,cy:55,r:31,fill:"#ff8a1c"}),
+      pronoun:()=>sv("polygon",{points:"55,5 84,101 26,101",fill:"#7a3fb5"}),preposition:()=>sv("path",{d:"M10 68A46 46 0 0 1 100 68A56 46 0 0 0 10 68Z",fill:"#2e9e44"}),conjunction:()=>sv("rect",{x:8,y:42,width:94,height:26,rx:3,fill:"#f27fb0"})}[p[0]]())}
   else if(k==="rect"){const[a,b]=p,s=Math.min(210/a,100/b);w=300;h=b*s+46;g.push(sv("rect",{x:20,y:10,width:a*s,height:b*s,fill:"#d9f0e6",stroke:INK,"stroke-width":3}));txt(20+a*s/2,b*s+34,a+" ft");g.push(sv("text",{x:28+a*s,y:16+b*s/2,"font-size":16,"font-weight":700,fill:INK},b+" ft"))}
   return sv("svg",{viewBox:`0 0 ${w} ${h}`,role:"img","aria-label":label,class:"pic",style:`max-width:${Math.round(w*1.25)}px;max-height:${k==="clock"?250:210}px`},...g);
 }
