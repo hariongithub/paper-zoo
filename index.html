@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paper Zoo">
+<meta name="theme-color" content="#17605c">
+<meta name="robots" content="noindex">
+<title>Paper Zoo</title>
+<style>
+:root{
+  --mat:#17605c; --mat-line:#2b7570; --paper:#fff; --ink:#15302e; --soft:#4f6664;
+  --red:#c93a22; --red-d:#96270f; --sun:#ffc53d; --mint:#d9f0e6; --good:#146c43; --blush:#ffe6df; --edge:#c4d3d0;
+  --display:Futura,"Futura PT","Century Gothic","Trebuchet MS",sans-serif;
+  --read:"Avenir Next",Avenir,"Nunito Sans","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 20px/1.5 var(--read);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  background:var(--mat) linear-gradient(var(--mat-line) 1px,transparent 1px) 0 0/40px 40px;
+  background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);background-size:40px 40px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{max-width:1140px;margin:0 auto;padding:20px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:52px}h2{font-size:30px}h3{font-size:22px}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.card{background:var(--paper);border-radius:6px;padding:28px}
+.btn{font-family:var(--display);font-weight:700;font-size:22px;min-height:60px;padding:12px 28px;border-radius:6px;background:var(--red);color:#fff;border-bottom:5px solid var(--red-d)}
+.btn:active{transform:translateY(3px);border-bottom-width:2px;margin-bottom:3px}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink);border-bottom-width:5px}
+.btn.small{font-size:17px;min-height:48px;padding:8px 18px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:18px}
+.mat-text{color:#fff}
+.soft{color:var(--soft)}
+svg.an{display:block;width:100%;height:100%}
+.ghost{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:1;stroke-dasharray:3 3}
+.pc{stroke:rgba(0,0,0,.12);stroke-width:.5;stroke-linejoin:round}
+.pc.new{transform-box:fill-box;transform-origin:center;animation:fold .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes fold{from{transform:rotate(-50deg) scale(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.pc.new{animation:none}}
+
+/* home */
+.home{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;min-height:62vh}
+.home .hero{max-width:420px;width:100%;margin:auto}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.shelf button{background:rgba(255,255,255,.1);border-radius:6px;padding:10px;color:#fff;min-height:120px;font-family:var(--display)}
+.shelf .an{height:90px}
+
+/* session */
+.top{display:flex;align-items:center;gap:16px;margin-bottom:16px;color:#fff}
+.top .mini{width:64px;height:64px;display:none}
+.bar{flex:1;display:flex;gap:6px}
+.bar i{flex:1;height:12px;border-radius:2px;background:rgba(255,255,255,.22)}
+.bar i.on{background:var(--sun)}
+.quit{color:#fff;min-height:48px;padding:0 12px;text-decoration:underline;font-size:18px}
+.stage{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.stage .side{color:#fff;text-align:center}
+.stage.wide{grid-template-columns:1fr}
+.stage.reading{grid-template-columns:1fr 1fr}
+.stage.reading .side{color:var(--ink);text-align:left}
+.withmini .mini{display:block}
+.q{font-size:26px;line-height:1.35;font-weight:600}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;font-size:22px;line-height:1.35;min-height:62px;padding:12px 18px;border:2px solid var(--edge);border-bottom-width:5px;border-radius:6px;background:#fff}
+.opt.no{background:#f1f3f2;color:#66797a;text-decoration:line-through}
+.opt.yes{background:var(--mint);border-color:var(--good)}
+.opt[disabled]{cursor:default}
+.hear{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px;border-radius:6px;background:var(--mint);font-size:18px;font-weight:600}
+.fb{border-radius:6px;padding:16px 18px;background:var(--blush)}
+.fb.ok{background:var(--mint)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;min-height:68px;align-items:center;padding:8px;border-bottom:3px solid var(--ink)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;min-height:66px}
+.tile{font-size:28px;font-weight:600;min-width:56px;min-height:58px;padding:6px 14px;border-radius:5px;background:var(--sun);border-bottom:5px solid #c98d00}
+.tile.word{font-size:23px}
+.tile.lock{background:var(--mint);border-color:var(--good)}
+.tile.used{visibility:hidden}
+.passage p{font-size:24px;line-height:1.75;margin-top:14px}
+.stage.reading .passage p{font-size:21px;line-height:1.65}
+.stage.wide .passage{max-width:820px}
+.w{border-radius:3px;cursor:pointer}
+.w:active,.w.hit{background:var(--sun)}
+textarea,input[type=text],input[type=number]{width:100%;border:2px solid var(--edge);border-radius:6px;padding:14px;background:#fff;font-size:22px}
+textarea.write{min-height:220px;line-height:44px;padding:6px 16px;background:repeating-linear-gradient(#fff 0 42px,#9fc3dd 42px 44px);background-attachment:local;background-position:0 6px}
+canvas.ink{width:100%;height:320px;display:block;border:2px solid var(--edge);border-radius:6px;touch-action:none;background:repeating-linear-gradient(#fff 0 62px,#9fc3dd 62px 64px)}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;text-align:left;font-size:20px;width:100%}
+.check b{flex:none;width:32px;height:32px;border:3px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-size:22px;line-height:1}
+.check.on b{background:var(--good);border-color:var(--good);color:#fff}
+.seg{display:inline-flex;justify-self:start;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{padding:8px 18px;min-height:48px;font-size:18px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bank span{display:inline-block;background:var(--mint);border-radius:4px;padding:2px 12px;margin:4px 6px 0 0}
+.opt.pick{border-color:var(--ink);background:#fff3cf}
+footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
+/* parent */
+.lv{display:grid;grid-template-columns:120px 1fr 150px;gap:14px;align-items:center;font-size:18px}
+.track{height:14px;background:#e4ebea;border-radius:2px;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--mat);border-radius:2px}
+.parent{font-size:18px}.parent .card{display:grid;gap:14px}
+.entry{border-top:1px solid var(--edge);padding-top:14px;display:grid;gap:10px}
+.entry .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:900px){
+  .stage,.stage.reading{grid-template-columns:1fr}
+  .stage:not(.reading) .side{display:none}
+  .top .mini{display:block}
+  .home{grid-template-columns:1fr;min-height:0;gap:20px}.home .hero{max-width:300px}
+}
+@media (max-width:520px){
+  #app{padding:14px}.card{padding:18px}h1{font-size:38px}.lv{grid-template-columns:90px 1fr}.lv span:last-child{grid-column:2}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer>© 2026 Hari. Folded with love.</footer>
+<script>
+"use strict";
+/* =====================================================================
+   1. CONTENT  - add your own here.
+   "b" is difficulty on a school-grade scale: 1.0 = start of grade 1,
+   2.5 = middle of grade 2, 4.9 = end of grade 4.
+   In every multiple-choice item THE FIRST ANSWER IS THE CORRECT ONE.
+   The app shuffles answers on screen.
+   ===================================================================== */
+
+/* [b, question, [right, wrong, wrong, wrong], why] */
+const WORDS = [
+[1.1,"Which word means the opposite of hot?",["cold","big","red","fast"],"Hot and cold are opposites."],
+[1.2,"Which one is an animal?",["goat","coat","boat","road"],"A goat is an animal. The other words sound close, but they are things."],
+[1.3,"Which word rhymes with cake?",["lake","cat","kick","book"],"Cake and lake both end with the same sound."],
+[1.5,"Which word means almost the same as little?",["small","tall","loud","new"],"Little and small both mean not big."],
+[1.6,"Which word names a place?",["park","jump","happy","slowly"],"You can go to a park. It is a place."],
+[1.8,"Which word means the opposite of empty?",["full","open","light","clean"],"An empty cup has nothing in it. A full cup has no room left."],
+[1.9,"Sam was so hungry that he ate ___ sandwiches.",["two","to","too","toe"],"Two is the number 2."],
+[2.0,"Which word means more than one mouse?",["mice","mouses","mices","mouse"],"Mouse is a word that changes. One mouse, two mice."],
+[2.1,"Which word means almost the same as begin?",["start","stop","break","hold"],"To begin is to start."],
+[2.2,"The puppy was soaked after the rain. What does soaked mean?",["very wet","very sleepy","very small","very loud"],"Rain makes things wet. Soaked means wet all the way through."],
+[2.3,"What does unhappy mean?",["not happy","happy again","very happy","happy before"],"The part un- at the start means not."],
+[2.4,"What does refill mean?",["fill again","not fill","fill too much","fill first"],"The part re- at the start means again."],
+[2.4,"Mia whispered the secret. How did Mia speak?",["very softly","very angrily","very loudly","very quickly"],"To whisper is to talk in a tiny, quiet voice."],
+[2.5,"Which word is made of two smaller words?",["rainbow","yellow","window","pretty"],"Rain + bow = rainbow. It is a compound word."],
+[2.6,"The old bridge was not safe, so we were cautious. What does cautious mean?",["careful","excited","late","hungry"],"When something is not safe, you are careful. That is being cautious."],
+[2.7,"Which word means a person who teaches?",["teacher","teaching","teaches","taught"],"The part -er can mean a person who does something."],
+[2.8,"Which word means almost the same as enormous?",["huge","tiny","round","quiet"],"Enormous and huge both mean very, very big."],
+[2.8,"Which bat is an animal?",["The bat slept upside down.","He swung the bat hard.","Her bat is made of wood.","The team got a new bat."],"One word can have two meanings. Only the animal can sleep."],
+[2.9,"The soup was flavorless, so Dad added salt. What does flavorless mean?",["without taste","full of taste","too hot","made of salt"],"The part -less means without."],
+[3.0,"Which word means the opposite of ancient?",["modern","dusty","huge","broken"],"Ancient means very, very old. Modern means new."],
+[3.1,"Ben was reluctant to jump in the cold pool. How did Ben feel?",["He did not really want to.","He could not wait to.","He forgot how to.","He was proud to."],"Reluctant means you do not really want to do something."],
+[3.2,"Which word fits best? The desert is a very ___ place.",["dry","damp","crowded","frosty"],"Deserts get very little rain."],
+[3.3,"What does disagree mean?",["have a different idea","have the same idea","have no ideas","have an idea again"],"The part dis- can mean not. If you disagree, you do not agree."],
+[3.4,"The crowd was silent. Then it erupted in cheers. What does erupted mean here?",["burst out suddenly","faded away","walked out","waited in line"],"Silent, then cheering all at once. It burst out, like a volcano."],
+[3.5,"Zoe is a bookworm. What does that mean?",["She loves to read.","She has a pet worm.","She writes on books.","She is very shy."],"This is a saying. A bookworm is a person who reads a lot."],
+[3.6,"Which word shows the most anger?",["furious","annoyed","upset","grumpy"],"These words go from a little to a lot. Furious is the strongest."],
+[3.7,"The ice made the path treacherous. What does treacherous mean?",["dangerous","beautiful","shorter","noisy"],"Ice is slippery, so the path could hurt you."],
+[3.8,"What does misplace mean?",["put in the wrong spot","put back neatly","put in first place","never put down"],"The part mis- means wrongly."],
+[3.9,"Which word means to look at something very closely?",["examine","ignore","imagine","announce"],"A doctor examines you. That means looking closely."],
+[4.1,"The test was a piece of cake. What does that mean?",["It was very easy.","It was about food.","It was very short.","It was a surprise."],"This saying means something was easy."],
+[4.2,"Plants are abundant in the rainforest. What does abundant mean?",["found in large amounts","hard to find","always colorful","slow to grow"],"A rainforest is packed with plants. Abundant means plenty."],
+[4.3,"The word telescope has the part tele-, meaning far. What does a telescope help you do?",["see far away things","hear quiet sounds","measure hot things","lift heavy things"],"Tele means far and scope means look."],
+[4.4,"Her explanation was vague, so nobody knew what to do. What does vague mean?",["not clear","not true","not kind","not long"],"Nobody understood, because it was not clear."],
+[4.6,"The lone tree had stood on the hill for a century. What is another way to say this?",["It had been there 100 years.","It had been there ten years.","It had been there since spring.","It had been there overnight."],"A century is 100 years."],
+[4.7,"Omar persevered with the hard puzzle. What did he do?",["kept trying","gave up","asked for a new one","finished right away"],"To persevere is to keep going when it is hard."]
+];
+
+/* [b, question, [right, wrong...], why] */
+const FIX = [
+[1.1,"Which sentence is written the right way?",["The cat is on my bed.","the cat is on my bed.","The cat is on my bed","the cat is on my bed"],"A sentence starts with a capital and ends with a mark."],
+[1.4,"Which one is a question?",["Where is my hat?","I like my hat.","Put on your hat.","My hat is blue."],"A question asks something and ends with a question mark."],
+[1.6,"Which one is a whole sentence?",["The dog barks.","The brown dog.","Runs very fast.","In the yard."],"A whole sentence tells who and what they do."],
+[1.8,"We ___ going to the zoo.",["are","is","am","be"],"We goes with are."],
+[2.0,"Yesterday I ___ to the park.",["went","go","goed","going"],"Yesterday is in the past. Go turns into went."],
+[2.1,"Which sentence uses capitals the right way?",["My friend Lily lives in Texas.","My friend lily lives in Texas.","My friend Lily lives in texas.","my friend Lily lives in Texas."],"Names of people and places start with a capital."],
+[2.2,"Which word is a verb, an action word?",["climb","tree","green","tall"],"You can climb. It is something you do."],
+[2.3,"I packed apples, grapes, ___ cheese.",["and","but","so","or else"],"And joins the last thing in a list."],
+[2.4,"Which sentence uses commas the right way?",["I like red, blue, and pink.","I like, red blue and pink.","I like red blue, and, pink.","I, like red blue and pink."],"Commas go between the things in a list."],
+[2.5,"The ___ toys are on the floor.",["children's","childrens","childs","children"],"The toys belong to the children, so we add 's."],
+[2.6,"Which word is short for do not?",["don't","dont","do'nt","didn't"],"The mark goes where the missing letter o was."],
+[2.7,"They left ___ coats at school.",["their","there","they're","them"],"Their means it belongs to them."],
+[2.8,"I wanted to play outside, ___ it was raining.",["but","and","so","or"],"But shows that something got in the way."],
+[2.9,"Which word describes the dragon? The sleepy dragon yawned.",["sleepy","dragon","yawned","the"],"Sleepy tells what kind of dragon. It is an adjective."],
+[3.0,"She sings ___ than her brother.",["louder","loudest","more loud","loudly"],"We use -er when we compare two."],
+[3.1,"Which sentence shows someone talking the right way?",["\"Come here,\" said Mom.","Come here, \"said Mom.\"","\"Come here, said Mom.\"","Come \"here,\" said Mom."],"The marks hug only the words that Mom said."],
+[3.2,"Which word tells HOW? The turtle slowly crossed the road.",["slowly","turtle","crossed","road"],"Slowly tells how it crossed. It is an adverb."],
+[3.4,"Everyone in the class ___ ready.",["is","are","were","be"],"Everyone acts like one group, so we use is."],
+[3.5,"Which one is NOT a whole sentence?",["Because the bus was late.","We ran to the bus.","The bus was late.","Did the bus come?"],"Because the bus was late... then what? It needs more."],
+[3.6,"Which sentence joins two ideas the right way?",["I was tired, so I went to bed.","I was tired, I went to bed.","I was tired I went to bed.","I was tired so. I went to bed."],"A comma and a joining word can link two whole ideas."],
+[3.8,"The dog wagged ___ tail.",["its","it's","its'","it"],"Its means belonging to it. It's is short for it is."],
+[4.0,"By the time we got there, the show ___.",["had started","has start","starting","have started"],"It started before we got there, so we say had started."],
+[4.2,"In this sentence, who does \"she\" mean? When Ana called Leo, she was laughing.",["Ana","Leo","the phone","someone new"],"She points back to Ana."],
+[4.4,"Which sentence is the clearest?",["Walking home, I saw a rabbit.","Walking home, a rabbit was seen.","I saw, walking a rabbit, home.","A rabbit walking I saw home."],"I was the one walking home, so I should come right after."]
+];
+
+/* [b, sentence]  she puts the words in order */
+const ORDER = [
+[1.1,"I see a big dog."],[1.3,"The frog can jump."],[1.5,"We like to play tag."],[1.7,"My mom made hot soup."],
+[1.9,"Can you see the moon?"],[2.1,"The ducks swam across the pond."],[2.3,"Where did you put my shoes?"],
+[2.5,"My brother forgot his lunch today."],[2.7,"We built a fort with old boxes."],[2.9,"Nobody heard the tiny mouse squeak."],
+[3.1,"Please close the gate before you leave."],[3.3,"I stayed inside because it was raining."],
+[3.6,"Although Maya was nervous, she sang beautifully."],[3.9,"If we hurry, we might catch the train."],
+[4.3,"The explorer carefully unfolded her faded map."],[4.6,"Unless it rains soon, our garden will suffer."]
+];
+
+/* [b, word, sentence] */
+const SPELL = [
+[1.0,"cat","The cat is asleep."],[1.1,"sun","The sun is up."],[1.1,"frog","The frog is green."],[1.2,"ship","The ship is at sea."],
+[1.3,"jump","Can you jump over it?"],[1.4,"fish","A fish can swim."],[1.5,"cake","We baked a cake."],[1.6,"rain","I hear the rain."],
+[1.7,"play","Come and play with me."],[1.7,"green","The grass is green."],[1.8,"night","Stars come out at night."],[1.9,"train","The train is long."],
+[1.9,"said","Yes, she said."],[2.0,"boat","The boat has a sail."],[2.0,"house","My house has a red door."],[2.1,"snow","The snow is deep."],
+[2.1,"they","I think they are here."],[2.2,"smile","You have a nice smile."],[2.2,"cloud","That cloud looks like a bear."],[2.3,"because","I smiled because you smiled."],
+[2.3,"point","Point to the star."],[2.4,"happy","I am so happy."],[2.4,"chair","Sit on the chair."],[2.5,"friend","You are my friend."],
+[2.5,"write","I will write a letter."],[2.6,"funny","That is a funny hat."],[2.6,"knee","I bumped my knee."],[2.7,"water","May I have some water?"],
+[2.7,"light","Turn on the light."],[2.8,"people","Many people came."],[2.9,"kitchen","Dad is in the kitchen."],[2.9,"school","We walk to school."],
+[3.0,"could","I wish I could fly."],[3.0,"garden","We grow peas in the garden."],[3.1,"laugh","Your joke made me laugh."],[3.2,"picture","I drew a picture."],
+[3.2,"enough","We have enough food."],[3.3,"thought","I thought it was you."],[3.4,"caught","She caught the ball."],[3.4,"island","They sailed to the island."],
+[3.5,"surprise","It was a big surprise."],[3.5,"whistle","The coach blew a whistle."],[3.6,"special","Today is a special day."],[3.7,"beautiful","What a beautiful bird."],
+[3.8,"favorite","Blue is my favorite color."],[3.9,"library","I got a book at the library."],[4.0,"different","Our socks are different."],[4.1,"February","My birthday is in February."],
+[4.2,"answer","I know the answer."],[4.3,"separate","Put them in separate piles."],[4.4,"neighbor","Our neighbor has a parrot."],[4.5,"necessary","Is the coat necessary?"],
+[4.6,"rhythm","Clap to the rhythm."],[4.7,"mysterious","We heard a mysterious sound."]
+];
+
+/* Passages. Each question: [kind, question, [right, wrong...], why]
+   kind: find = it is in the text, word = word meaning, think = put clues together */
+const PASSAGES = [
+{b:1.2,t:"The Red Kite",x:["Dan has a red kite. He runs up the hill. The wind is strong. The kite goes up, up, up!","Then the kite gets stuck in a tree. Dan is sad. His dad has a tall ladder. Dad gets the kite down. Dan gives Dad a big hug."],
+ q:[["find","Where does the kite get stuck?",["in a tree","on a hill","on the house","in a pond"],"The story says it gets stuck in a tree."],
+    ["find","What does Dad use to get the kite?",["a ladder","a rope","a net","a stick"],"Dad has a tall ladder."],
+    ["think","Why does Dan hug his dad?",["He is thankful.","He is cold.","He is sleepy.","He is lost."],"Dad helped him, so Dan wants to say thank you."]]},
+{b:1.6,t:"Pip and the Rain",x:["Pip is a little snail. Pip does not like the sun. It is too hot and too dry.","One day, drip, drop! It starts to rain. The birds hide. The cat runs in. But Pip comes out of his shell. He slides on the wet grass. \"What a good day!\" says Pip."],
+ q:[["find","What kind of animal is Pip?",["a snail","a bird","a cat","a frog"],"The first line says Pip is a little snail."],
+    ["find","What does the cat do when it rains?",["runs in","jumps up","goes to sleep","plays with Pip"],"The story says the cat runs in."],
+    ["think","How is Pip different from the birds and the cat?",["Pip likes the rain.","Pip likes the sun.","Pip hides from the rain.","Pip is bigger."],"The others hide from the rain, but Pip comes out."]]},
+{b:1.9,t:"The Lost Tooth",x:["Ava had a loose tooth. She wiggled it at breakfast. She wiggled it on the bus. It would not come out.","At lunch, Ava bit into a crunchy apple. Pop! The tooth was gone! Ava looked on her tray. She looked on the floor. Then she looked at her apple and laughed. There was her tooth, stuck in the apple."],
+ q:[["find","What was Ava eating when her tooth came out?",["an apple","a sandwich","some cereal","a carrot"],"She bit into a crunchy apple."],
+    ["find","Where did Ava find her tooth?",["in the apple","on the floor","on the bus","on her tray"],"The last line says it was stuck in the apple."],
+    ["think","What made the tooth finally come out?",["The apple was hard to bite.","Her friend pulled it.","She brushed her teeth.","The bus hit a bump."],"Crunchy foods are hard. That bite pushed the tooth out."]]},
+{b:2.2,t:"How Bees Say \"This Way!\"",x:["Honeybees cannot talk, but they can dance. When a bee finds good flowers, she flies back to the hive. Then she wiggles in a special pattern.","The other bees watch and feel the dance. It tells them which way to fly. It also tells them how far to go. Soon, many bees zoom off to the same flowers. A little wiggle can feed the whole hive!"],
+ q:[["find","What does the bee do when she gets back to the hive?",["She dances.","She sleeps.","She sings.","She hides."],"She wiggles in a special pattern. That is a dance."],
+    ["find","What two things does the dance tell?",["which way and how far","what color and how big","who and when","how hot and how cold"],"The dance tells which way to fly and how far to go."],
+    ["think","What is this passage mostly about?",["how bees share news","how flowers grow","how to build a hive","why bees sting"],"Every part is about bees telling other bees where to go."]]},
+{b:2.4,t:"The Quiet Drum",x:["Every morning, Tomas played his drum. BOOM! BOOM! BOOM! Every morning, Mrs. Lee next door covered her ears.","One day, Tomas saw that Mrs. Lee looked tired. \"I work at night,\" she told him. \"Morning is when I sleep.\"","Tomas thought about it. The next morning, he wrapped his drumsticks in soft socks. Puff, puff, puff went the drum. Later, he found a plate of warm cookies by his door."],
+ q:[["find","When does Mrs. Lee sleep?",["in the morning","at night","after dinner","on the weekend"],"She works at night, so she sleeps in the morning."],
+    ["find","How did Tomas make his drum quiet?",["He put socks on the sticks.","He played it outside.","He put it in a box.","He used his hands."],"He wrapped his drumsticks in soft socks."],
+    ["think","Who most likely left the cookies, and why?",["Mrs. Lee, to say thank you","Tomas, to say sorry","his mom, for lunch","the mailman, by mistake"],"The drum got quiet and Mrs. Lee could sleep. The cookies are a clue."]]},
+{b:2.6,t:"A House for a Crab",x:["A hermit crab does not grow its own hard shell. Its back end is soft, so it needs a safe place to hide. It looks for an empty shell and moves right in.","But the crab keeps growing! Soon the shell feels tight. The crab must search for a bigger one. Sometimes many crabs line up from biggest to smallest. When the biggest crab moves, each crab takes the shell in front of it. Everyone gets a new home."],
+ q:[["find","Why does a hermit crab need a shell?",["Its back end is soft.","It likes to float.","It wants to be heavy.","It is always cold."],"The passage says its back end is soft, so it needs a safe place."],
+    ["word","The shell feels tight. What does tight mean here?",["too small","too old","too wet","too dark"],"The crab got bigger, so the shell got too small for it."],
+    ["think","Why do the crabs line up by size?",["so each one can trade up","so they can race","so they stay warm","so they can find food"],"Each crab gets the next bigger shell. The line makes that easy."]]},
+{b:2.9,t:"The Library Cat",x:["Nobody knew where the orange cat came from. On Monday, she was sitting on the library steps. On Tuesday, she was sitting on the front desk.","\"No pets allowed,\" said Mr. Patel, pointing to the sign. The cat blinked and curled up beside a boy named Owen. Owen never read out loud. He was afraid of making mistakes. But the cat did not seem to mind. He read her one page, and then another.","By Friday, Owen had finished the whole book. On Saturday, the sign had changed. It said: No pets allowed, except Marmalade."],
+ q:[["find","Why didn't Owen read out loud before?",["He was afraid of mistakes.","He forgot his glasses.","He did not like books.","He had a sore throat."],"The story says he was afraid of making mistakes."],
+    ["think","Why did Mr. Patel change the sign?",["He saw that the cat was helping.","The old sign fell down.","He wanted more dogs.","Owen asked him to."],"The cat helped Owen read a whole book. Mr. Patel noticed."],
+    ["think","Who is Marmalade?",["the orange cat","the boy","the library","the book"],"Marmalade is an orange jam. It is a good name for an orange cat!"]]},
+{b:3.1,t:"Why Leaves Change Color",x:["In summer, most leaves are green. The green comes from chlorophyll, which helps the tree use sunlight to make food.","But leaves have been keeping a secret. Yellow and orange were hiding inside them all along! There was so much green that you could not see the other colors.","In fall, days grow shorter and cooler. The tree stops making chlorophyll, and the green fades. At last, the yellow and orange can show."],
+ q:[["find","What does chlorophyll help a tree do?",["make food","drink water","grow taller","drop its leaves"],"It helps the tree use sunlight to make food."],
+    ["word","The green fades. What does fades mean?",["slowly goes away","gets brighter","falls down","turns wet"],"When the green fades, the other colors can be seen. So the green is going away."],
+    ["think","What is the \"secret\" the leaves were keeping?",["Yellow and orange were already there.","They can make food.","They fall in winter.","They are really blue."],"The colors were inside all summer, hidden by the green."]]},
+{b:3.3,t:"The Worst Lemonade",x:["Priya and Jo set up a lemonade stand, but there was a problem. Priya had added salt instead of sugar.","Their first customer took a sip. Her eyes went wide. \"That is... different,\" she said, and hurried away.","\"We should quit,\" groaned Priya. Jo studied the jug, then grabbed a marker. She crossed out the old sign and wrote: WORLD'S WORST LEMONADE. DARE YOU TO TRY IT! 25 cents.","Within an hour, there was a line down the block."],
+ q:[["find","What went wrong with the lemonade?",["It had salt in it.","It was too warm.","It had no lemons.","It spilled."],"Priya used salt instead of sugar."],
+    ["think","What did the first customer really think?",["She did not like it.","She loved it.","She wanted more.","She thought it was free."],"Wide eyes and hurrying away are clues. She was just being polite."],
+    ["think","What lesson fits this story best?",["A mistake can become a good idea.","Never sell lemonade.","Always work alone.","Salt is better than sugar."],"Jo turned the mistake into a fun dare, and people came."]]},
+{b:3.6,t:"The Octopus Escape Artist",x:["In 2016, an octopus named Inky lived in an aquarium in New Zealand. One night, the lid of his tank was left open a little. That was all Inky needed.","He squeezed through the gap, slid across the floor, and found a narrow drainpipe. The pipe led to the ocean. By morning, Inky had vanished.","How could he fit? An octopus has no bones. The only hard part of its body is its beak. If the beak can get through a hole, the rest of the octopus can follow."],
+ q:[["find","How did Inky reach the ocean?",["through a drainpipe","through a window","in a bucket","over a wall"],"He found a narrow drainpipe that led to the ocean."],
+    ["word","The drainpipe was narrow. What does narrow mean?",["not wide","not clean","not long","not dry"],"The next part asks how he could fit. That tells you it was thin."],
+    ["think","Why does the author tell us about the beak?",["to explain how he fit","to show what he ate","to make him seem scary","to say he was a bird"],"The beak is the only hard part, so it decides what holes he can fit through."]]},
+{b:3.9,t:"Two Feet of Snow",x:["The power went out at six o'clock. Without the television, the house felt strangely large.","\"What did people do before electricity?\" moaned Kai. Grandmother lit a candle and raised one eyebrow. \"We were never bored,\" she said. She made a rabbit with her hands, and its shadow hopped along the wall.","Kai tried a dog. It looked more like a potato. They laughed until their sides ached. Soon the wall was crowded with wolves, geese, and one very odd potato.","When the lights buzzed back on, Kai got up. He walked to the switch and turned them off again."],
+ q:[["find","What did Grandmother use to make a rabbit?",["her hands and a candle","paper and scissors","a blanket","a potato"],"Her hands made a shadow in the candle's light."],
+    ["think","Why did Kai turn the lights off again?",["He was having fun and wanted more.","The light hurt his eyes.","He was ready for bed.","He was told to."],"The shadows only show in the dark. He did not want the fun to end."],
+    ["think","How does Kai change in the story?",["from bored to happy","from brave to scared","from kind to mean","from busy to bored"],"At the start he moans. At the end he chooses the dark."]]},
+{b:4.2,t:"The Spider That Fishes",x:["Most spiders spin webs, but the fishing spider hunts without one. It rests its back legs on a leaf and lays its front legs lightly on the water.","Then it waits. When an insect struggles on the surface, it makes tiny ripples. The spider feels them through its legs, almost the way you might feel a phone buzz in your pocket. It dashes across the water and grabs its meal.","If danger comes, the spider can slip underwater. Tiny hairs on its body trap a layer of air, so it carries its own supply along."],
+ q:[["find","How does the spider know an insect is near?",["It feels ripples.","It hears buzzing.","It smells food.","It sees a shadow."],"It feels the ripples through its legs."],
+    ["word","What does supply mean in the last sentence?",["an amount kept to use","a kind of web","a hiding place","a loud sound"],"The trapped air is an amount it has saved up to use."],
+    ["think","Why does the author mention a phone buzzing?",["to compare it to something you know","to show spiders use phones","to warn you about phones","to make the spider scary"],"Authors compare new things to things you already know."]]},
+{b:4.5,t:"The Mapmaker's Mistake",x:["Lena's grandfather drew maps for a living, and he never made mistakes. So Lena was puzzled when she found a street on his newest map that did not exist.","\"Juniper Lane,\" she read. \"Grandfather, there is no Juniper Lane!\"","He leaned closer and lowered his voice. \"Suppose a dishonest person copied my map and claimed it as their own. How could I prove it?\"","Lena stared at the tiny, imaginary street. Slowly, a grin spread across her face. \"Can I name the next one?\" she asked."],
+ q:[["find","What did Lena find on the map?",["a street that is not real","a missing river","her own name","a torn corner"],"Juniper Lane did not exist."],
+    ["think","Why did Grandfather add Juniper Lane?",["to catch anyone who copies","because he was tired","to help people get home","to play a joke on Lena"],"If the fake street shows up on another map, it must have been copied."],
+    ["word","What does dishonest mean?",["not truthful","not careful","not friendly","not clever"],"The part dis- means not. Someone who steals work is not honest."]]},
+{b:4.8,t:"A Forest That Shares",x:["A forest may look like a crowd of separate trees, each standing alone. Underground, the picture is more complicated.","Thin threads of fungus wrap around tree roots. The fungus gathers water and minerals from the soil and passes them to the tree. In return, the tree gives the fungus sugar, which it makes using sunlight. Each partner supplies what the other lacks.","The threads can also link the roots of different trees. Scientists have measured sugar moving from one tree to another. How much this helps the trees is a question they are still debating."],
+ q:[["find","What does the tree give the fungus?",["sugar","water","minerals","leaves"],"In return, the tree gives the fungus sugar."],
+    ["word","Each partner supplies what the other lacks. What does lacks mean?",["does not have","does not want","has too much of","gives away"],"The tree needs minerals and the fungus needs sugar. Each is missing something."],
+    ["think","What do scientists still not agree on?",["how much the sharing helps trees","if trees have roots","if fungus is real","where forests grow"],"The last line says how much it helps is still being debated."]]}
+];
+
+/* [b, prompt, helper words, goal, sentences to aim for] */
+const WRITE = [
+[1.2,"What is your favorite animal? Tell me one thing about it.",["is","can","likes"],"Write 1 sentence.",1],
+[1.5,"What did you eat today?",["ate","good","with"],"Write 1 sentence.",1],
+[1.8,"What do you see out of your window?",["see","tree","sky"],"Write 2 sentences.",2],
+[2.1,"You find a tiny door in a tree. What is behind it?",["opened","tiny","saw"],"Write 2 sentences.",2],
+[2.3,"Tell about something that made you laugh.",["because","funny","laughed"],"Write 2 sentences. Use the word because.",2,"because"],
+[2.5,"If you had a pet dragon, what would you two do?",["first","then","together"],"Write 3 sentences.",3],
+[2.7,"Teach me how to brush my teeth.",["first","next","last"],"Write 3 sentences. Use the word first.",3,"first"],
+[2.9,"Should kids pick what is for dinner? Tell me why.",["because","think","also"],"Write 3 sentences. Use the word because.",3,"because"],
+[3.1,"A cloud lands in your yard. What happens next?",["suddenly","soft","finally"],"Write 3 sentences with a beginning, middle, and end.",3],
+[3.3,"Write to a friend about the best day you ever had.",["remember","favorite","after"],"Write 4 sentences.",4],
+[3.6,"Which is better, rain or sun? Try to change my mind.",["because","for example","so"],"Write 4 sentences. Use the word because.",4,"because"],
+[3.9,"Your shoes can talk. What do they complain about?",["said","every day","but"],"Write 4 sentences. Let the shoes speak.",4],
+[4.2,"Describe a place you love so I can see, hear, and smell it.",["sounds like","smells","bright"],"Write 5 sentences.",5],
+[4.5,"Tell about a time you did not give up.",["at first","however","finally"],"Write 5 sentences.",5]
+];
+
+/* Animals: 10 folds each. [points, tone 0-3 | 4 = light | 5 = dark] */
+const ANIMALS = [
+{n:"Fox",f:"A fox can hear a mouse moving under the snow.",e:[[72,92,5],[128,92,5]],p:[["40,20 40,80 85,65",0],["160,20 160,80 115,65",0],["48,42 50,72 74,64",5],["152,42 150,72 126,64",5],["85,65 115,65 100,110",2],["40,80 85,65 100,110",1],["160,80 115,65 100,110",0],["40,80 100,110 100,170",4],["160,80 100,110 100,170",4],["89,153 111,153 100,170",5]]},
+{n:"Whale",f:"A whale breathes air, just like you. It breathes through a hole on top of its head.",e:[[52,103,4]],p:[["20,110 60,70 110,70",0],["20,110 110,70 100,140",1],["20,110 100,140 55,145",4],["110,70 150,95 100,140",2],["150,95 140,125 100,140",0],["150,95 175,80 140,125",1],["175,80 160,44 190,58",0],["175,80 199,66 194,104",2],["82,125 108,130 92,168",3],["62,64 46,28 78,28",4]]},
+{n:"Crane",f:"Cranes dance! They bow, jump, and flap their wings.",e:[[39,69,3]],p:[["70,110 130,100 100,145",1],["70,110 84,122 38,62",0],["38,62 46,74 12,80",3],["78,109 104,104 70,22",2],["104,104 70,22 118,62",0],["110,103 130,100 155,28",1],["130,100 155,28 168,72",3],["130,100 192,66 118,122",0],["130,100 192,66 172,92",2],["38,62 44,70 54,50",5]]},
+{n:"Rabbit",f:"A happy rabbit may leap and twist in the air. That jump is called a binky.",e:[[76,112,5],[124,112,5]],p:[["62,10 58,85 78,80",0],["62,10 78,80 92,78",2],["138,10 142,85 122,80",0],["138,10 122,80 108,78",2],["92,78 108,78 100,115",3],["58,85 92,78 100,115 44,125",1],["142,85 108,78 100,115 156,125",0],["44,125 100,115 100,175 70,165",4],["156,125 100,115 100,175 130,165",4],["91,124 109,124 100,136",5]]},
+{n:"Fish",f:"Most fish have no eyelids, so they sleep with their eyes open.",e:[[49,90,5]],p:[["20,100 60,60 70,100",1],["20,100 70,100 60,140",0],["60,60 110,60 70,100",2],["110,60 145,100 70,100",0],["60,140 110,140 70,100",1],["110,140 145,100 70,100",3],["145,100 188,60 172,100",2],["145,100 188,140 172,100",0],["60,60 95,30 110,60",3],["70,140 98,166 110,140",2]]},
+{n:"Turtle",f:"A turtle's shell is part of its body. It cannot climb out of it.",e:[[180,96,5]],p:[["40,120 60,75 85,120",0],["60,75 100,55 85,120",1],["100,55 115,120 85,120",2],["100,55 140,75 115,120",0],["140,75 160,120 115,120",1],["150,98 188,82 194,108 160,120",3],["130,120 160,120 152,155",3],["45,120 75,120 50,155",3],["40,120 49,100 14,126",3],["44,120 156,120 140,132 60,132",4]]},
+{n:"Butterfly",f:"A butterfly can taste with its feet.",e:[],p:[["100,90 30,30 25,85",0],["100,90 25,85 50,110",2],["100,90 170,30 175,85",0],["100,90 175,85 150,110",2],["100,95 50,110 45,160",1],["100,95 45,160 85,150",3],["100,95 150,110 155,160",1],["100,95 155,160 115,150",3],["94,70 106,70 104,152 96,152",5],["84,42 100,72 116,42 100,60",5]]},
+{n:"Owl",f:"An owl cannot roll its eyes, so it turns its whole head to look around.",e:[[78,82,5],[122,82,5]],p:[["50,30 100,60 55,70",0],["150,30 100,60 145,70",0],["55,70 100,60 100,95 60,100",4],["145,70 100,60 100,95 140,100",4],["91,88 109,88 100,110",3],["55,70 60,100 75,165 32,130",1],["145,70 140,100 125,165 168,130",1],["60,100 100,95 100,172 75,165",2],["140,100 100,95 100,172 125,165",0],["82,168 118,168 100,184",3]]}
+];
+/* tone 0,1,2,3, light, dark */
+const PAPERS = [
+["#f26b3a","#e2512a","#ff8a52","#ffb347","#fff3e6","#3a2018"],
+["#5aa7f0","#3d86dc","#86c4fb","#ffd45e","#eef7ff","#14284d"],
+["#f7769b","#e5557f","#ff9dba","#ffd166","#fff0f4","#4a1530"],
+["#ffc53d","#f5a91c","#ffd976","#ff8552","#fffbe8","#4a2c0a"],
+["#a583ee","#8a63dc","#c3a8fa","#7fe0cf","#f6f1ff","#2a1a55"]
+];
+
+/* =====================================================================
+   2. ADAPTIVE ENGINE
+   ===================================================================== */
+const SKILLS={words:"Words",spelling:"Spelling",sentences:"Sentences",reading:"Reading",writing:"Writing"};
+const KEY="paperzoo.v1", START=2.3, LO=1, HI=4.9;
+const PLAN=["words","spelling","sentences","words","spelling","sentences","read0","read1","read2","writing"];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fresh=(start=START)=>({v:1,name:"",start,th:{words:start,spelling:start,sentences:start,reading:start,writing:start},n:{words:0,spelling:0,sentences:0,reading:0,writing:0},
+  sess:0,zoo:[],seen:{},tap:{},miss:[],journal:[],cur:null,rate:.85});
+
+const BANK={
+  words:WORDS.map(([b,q,o,why])=>({id:"w:"+q,k:"choice",b,q,o,why})),
+  sentences:FIX.map(([b,q,o,why])=>({id:"f:"+q,k:"choice",b,q,o,why})).concat(ORDER.map(([b,s])=>({id:"o:"+s,k:"order",b,s}))),
+  spelling:SPELL.map(([b,w,s])=>({id:"s:"+w,k:"spell",b,w,s})),
+  reading:PASSAGES.map(p=>({id:"p:"+p.t,k:"passage",...p})),
+  writing:WRITE.map(([b,q,bank,goal,n,must])=>({id:"j:"+q,k:"write",b,q,bank,goal,n,must}))
+};
+
+/* chance she gets an item right, given her level th and item difficulty b */
+const chance=(th,b,guess)=>guess+(1-guess)/(1+Math.exp(-1.7*(th-b)));
+/* early answers move the level a lot, later ones fine-tune it */
+const stepSize=n=>n<4?.9:n<10?.5:.28;
+
+function learn(skill,b,guess,score){
+  const p=chance(S.th[skill],b,guess);
+  S.th[skill]=clamp(S.th[skill]+stepSize(S.n[skill])*(score-p),LO,HI);
+  S.n[skill]++;
+}
+/* pick the item nearest her sweet spot, avoid repeats, bring missed ones back */
+function pick(skill,used=[]){
+  if(!S.n[skill]&&skill!=="writing"){           // first look at this skill: borrow from the others
+    const t=Object.keys(S.n).filter(k=>S.n[k]);
+    if(t.length)S.th[skill]=t.reduce((a,k)=>a+S.th[k],0)/t.length;
+  }
+  const target=S.th[skill]-(S.n[skill]<4?.2:.85);
+  let best=null,bs=1e9;
+  for(const it of BANK[skill]){
+    if(used.includes(it.id))continue;
+    let s=Math.abs(it.b-target)+Math.random()*.25;
+    const seen=S.seen[it.id];
+    if(seen){const gap=S.sess-seen.s; s+=seen.ok?Math.max(0,2.4-gap*.12):(gap>=1?-.3:3);}
+    if(s<bs){bs=s;best=it}
+  }
+  return best;
+}
+const band=t=>{const g=Math.floor(t),f=t-g;return (f<.34?"early":f<.67?"middle of":"late")+" grade "+g};
+
+/* =====================================================================
+   3. STORAGE, SPEECH, HELPERS
+   ===================================================================== */
+let S=load();
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))return {...fresh(),...o}}catch(e){}return fresh()}
+function valid(o){return !!(o&&o.v===1&&o.th&&o.n&&Object.keys(SKILLS).every(k=>Number.isFinite(o.th[k])&&Number.isFinite(o.n[k]))&&Array.isArray(o.zoo)&&Array.isArray(o.journal)&&o.zoo.every(z=>ANIMALS[z.a]&&PAPERS[z.c]))}
+function save(){
+  for(let i=0;i<60;i++){
+    try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+    catch(e){const old=S.journal.find(j=>j.ink);if(!old)return false;old.ink=null;old.text="(old drawing removed to make room)"}
+  }
+  return false;
+}
+const app=document.getElementById("app");
+function el(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in props||{}){const v=props[k];if(v==null||v===false)continue;
+    if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}
+  for(const c of kids.flat())if(c!=null&&c!==false)e.append(c);
+  return e;
+}
+const btn=(label,fn,cls="btn")=>el("button",{class:cls,type:"button",onclick:fn},label);
+function show(...n){app.replaceChildren(...n.filter(Boolean));scrollTo(0,0)}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const any=a=>a[Math.random()*a.length|0];
+const canTalk="speechSynthesis" in window;
+function say(text,slow){
+  if(!canTalk)return;
+  try{speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/___/g," blank "));
+    const vs=speechSynthesis.getVoices();
+    const v=vs.find(v=>/Samantha|Ava|Allison/.test(v.name)&&/^en/.test(v.lang))||vs.find(v=>v.lang==="en-US");
+    if(v)u.voice=v;u.lang="en-US";u.rate=S.rate*(slow?.8:1);speechSynthesis.speak(u);
+  }catch(e){}
+}
+const hear=(label,text)=>canTalk&&btn("🔊 "+label,()=>say(typeof text==="function"?text():text),"hear");
+function animal(a,c,upto=10,fresh=-1){
+  const A=ANIMALS[a],P=PAPERS[c],ns="http://www.w3.org/2000/svg";
+  const s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 204 200");s.setAttribute("class","an");s.setAttribute("role","img");
+  s.setAttribute("aria-label",upto>=10?"Paper "+A.n.toLowerCase():"Mystery animal, "+upto+" of 10 folds");
+  A.p.forEach(([pts,t],i)=>{if(i>=upto)return;const g=document.createElementNS(ns,"polygon");g.setAttribute("points",pts);g.setAttribute("fill",P[t]);g.setAttribute("class","pc"+(i===fresh?" new":""));s.append(g)});
+  if(upto>=10)for(const[x,y,t]of A.e){const o=document.createElementNS(ns,"circle");o.setAttribute("cx",x);o.setAttribute("cy",y);o.setAttribute("r",5);o.setAttribute("fill",t===5?P[5]:t===4?P[4]:P[5]);s.append(o)}
+  else{const r=document.createElementNS(ns,"rect");for(const[k,v]of Object.entries({x:6,y:4,width:192,height:192,class:"ghost"}))r.setAttribute(k,v);s.append(r)}
+  return s;
+}
+
+/* =====================================================================
+   4. SCREENS
+   ===================================================================== */
+function home(){
+  if(canTalk)speechSynthesis.cancel();
+  if(!S.name)return welcome();
+  const last=S.zoo[S.zoo.length-1],mid=S.cur&&S.cur.i>0;
+  show(
+    el("div",{class:"home"},
+      el("div",{class:"stack mat-text"},
+        el("h1",{},"Hi, "+S.name+"!"),
+        el("p",{},mid?"Your animal is waiting. It has "+S.cur.i+" of 10 folds.":"A new mystery animal is ready to fold. Can you guess what it is?"),
+        el("div",{},btn(mid?"Keep folding":"Start folding",startSession)),
+        S.journal.length?el("div",{},btn("My writing",journal,"btn alt small")):null),
+      el("div",{class:"hero"},mid?animal(S.cur.a,S.cur.c,S.cur.i):last?animal(last.a,last.c):animal(nextAnimal().a,nextAnimal().c,3))),
+    S.zoo.length?el("section",{class:"stack",style:"margin-top:28px"},el("h2",{class:"mat-text"},"My paper zoo"),
+      el("div",{class:"shelf"},S.zoo.map(z=>btn([animal(z.a,z.c),ANIMALS[z.a].n],()=>say(ANIMALS[z.a].f),"")).reverse())):null,
+    el("div",{style:"margin-top:32px;text-align:right"},btn("For grown-ups",gate,"quit")));
+}
+function welcome(){
+  const inp=el("input",{type:"text",maxlength:20,autocomplete:"off","aria-label":"Your first name",placeholder:"Your first name"});
+  const go=()=>{const v=inp.value.trim();if(!v){inp.focus();return}S.name=v;save();home()};
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+  show(el("div",{class:"home"},
+    el("div",{class:"card stack"},el("h1",{},"Paper Zoo"),el("p",{},"Read, spell, and write to fold a mystery animal. Every step adds a fold, even when it's tricky."),inp,el("div",{},btn("Let's go",go))),
+    el("div",{class:"hero"},animal(0,0))));
+}
+const nextAnimal=()=>({a:S.sess%ANIMALS.length,c:(S.sess+Math.floor(S.sess/ANIMALS.length))%PAPERS.length});
+
+let used=[];
+function startSession(){
+  used=[];
+  if(!S.cur){S.cur={...nextAnimal(),i:0,pid:null,first:0,tries:0};save()}
+  step();
+}
+/* look back at finished questions. Read-only, so her level stays honest.
+   The question she left is kept exactly as it was. */
+function lookBack(){
+  const keep=[...app.childNodes],y=scrollY,H=S.cur.hist;let i=H.length-1;
+  if(canTalk)speechSynthesis.cancel();
+  const draw=()=>{
+    const h=H[i],p=h.p&&BANK.reading.find(x=>x.id===h.p);
+    const prev=btn("← Earlier",()=>{i--;draw()},"btn alt small"),next=btn("Later →",()=>{i++;draw()},"btn alt small");
+    prev.disabled=i===0;next.disabled=i===H.length-1;
+    show(el("div",{class:"top"},el("h2",{style:"flex:1"},"Looking back: "+(i+1)+" of "+H.length)),
+      el("div",{class:"stage "+(p?"reading":"wide")},p?el("div",{class:"side"},el("div",{class:"card"},passageView(p))):null,
+        el("div",{class:"card stack"},el("p",{class:"q"},h.q),
+          h.f?el("p",{},"Your first try: "+h.f):null,
+          el("div",{class:"fb stack ok"},el("h3",{},"Answer: "+h.a),h.w&&h.w!==h.a?el("p",{},h.w):null),
+          el("p",{class:"soft"},h.t===1?"You got this on your first try!":h.t===2?(h.f?"You got this on your second try.":"You got this with a peek."):p?"This one was tricky. Can you find the clue in the story?":"This one was tricky. You will see it again another day."),
+          el("div",{class:"row"},hear("Hear it",h.a+". "+(h.w!==h.a&&h.w||"")),prev,next),
+          el("div",{},btn("Back to my question",()=>{app.replaceChildren(...keep);scrollTo(0,y)})))));
+  };
+  draw();
+}
+/* frame around every question */
+function frame(main,mode="",side){
+  const c=S.cur;
+  show(el("div",{class:"top"+(mode?" withmini":"")},
+      el("div",{class:"mini"},animal(c.a,c.c,c.i,c.i-1)),
+      el("div",{class:"bar",role:"img","aria-label":c.i+" of 10 folds done"},PLAN.map((_,i)=>el("i",{class:i<c.i?"on":""}))),
+      c.hist&&c.hist.length?btn("← Look back",lookBack,"quit"):null,
+      btn("Stop for now",()=>{save();home()},"quit")),
+    el("div",{class:"stage "+mode},
+      mode==="wide"?null:el("div",{class:"side"},side||[animal(c.a,c.c,c.i,c.i-1),el("p",{},c.i<3?"What could it be?":c.i<8?"Any guesses yet?":"Almost there!")]),
+      el("div",{class:"card stack"},main)));
+}
+function step(){
+  const c=S.cur;
+  if(c.i>=PLAN.length)return finish();
+  const what=PLAN[c.i];
+  if(what.startsWith("read"))return reading(+what[4]);
+  const it=pick(what,used);used.push(it.id);
+  ({choice:choiceQ,order:orderQ,spell:spellQ,write:writeQ})[it.k](it,what);
+}
+/* tries: 1 = first try, 2 = second try, 0 = shown the answer */
+function record(it,skill,tries,guess,label,info){
+  (S.cur.hist=S.cur.hist||[]).push({...info,t:tries,p:skill==="reading"?S.cur.pid:null});   // for looking back
+  learn(skill,it.b,guess,tries===1?1:tries===2?.25:0);
+  S.seen[it.id]={s:S.sess,ok:tries===1||skill==="reading"};   // a missed passage does not come straight back
+  if(tries===1)S.cur.first++;
+  if(tries===2)S.cur.tries++;
+  if(tries!==1){S.miss.unshift({k:skill,l:label,d:Date.now(),fixed:tries===2});S.miss.length=Math.min(S.miss.length,40)}
+  S.cur.i++;save();
+}
+const YAY1=["Yes! You worked that out.","That's it. Careful reading!","Yes! You spotted it.","Right! Nice thinking."];
+const YAY2=["You looked again and got it. That's how readers grow.","Yes! Trying again worked.","You didn't give up, and you got it."];
+function feedback(box,tries,why){
+  box.className="fb stack"+(tries?" ok":"");
+  const head=tries===1?any(YAY1):tries===2?any(YAY2):"That was a tricky one. Let's learn it.";
+  const b=btn("Add my fold",step);
+  box.replaceChildren(el("h3",{},head),el("p",{},why),el("div",{class:"row"},b,hear("Hear it",why)));
+  b.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+const nudge=(box,t)=>{box.className="fb";box.replaceChildren(el("p",{},t))};
+
+function choices(it,opts,skill,label,why,hint,q){
+  const box=el("div",{"aria-live":"polite"});let t=1,done=false,sel=null,first=null;
+  const check=btn("Check it",()=>{
+    if(done||!sel)return;
+    const b=sel;sel=null;b.classList.remove("pick");b.setAttribute("aria-pressed","false");check.disabled=true;
+    if(b.dataset.r){b.classList.add("yes");return end(t)}
+    b.classList.add("no");b.disabled=true;
+    if(t===1){t=2;first=b.textContent;nudge(box,hint)}
+    else{bs.find(x=>x.dataset.r).classList.add("yes");end(0)}
+  });
+  check.disabled=true;
+  const bs=shuffle(opts.map((o,i)=>({o,i}))).map(({o,i})=>{
+    const b=btn(o,()=>{                                  // tap picks, tap again un-picks
+      if(done)return;
+      sel=sel===b?null:b;check.disabled=!sel;
+      bs.forEach(x=>{x.classList.toggle("pick",x===sel);x.setAttribute("aria-pressed",x===sel)});
+    },"opt");
+    b.setAttribute("aria-pressed","false");if(i===0)b.dataset.r="1";return b;
+  });
+  const end=n=>{done=true;bs.forEach(b=>b.disabled=true);check.style.display="none";record(it,skill,n,1/opts.length,label,{q,a:opts[0],f:first,w:why});feedback(box,n,why)};
+  return[el("div",{class:"opts"},bs),el("div",{},check),box];
+}
+function choiceQ(it,skill){
+  frame([el("p",{class:"q"},it.q),el("div",{},hear("Hear the question",it.q)),
+    ...choices(it,it.o,skill,it.q+" → "+it.o[0],it.why,"Not that one. Read it once more, slowly, and try again.",it.q)]);
+}
+/* shared tile builder for spelling and word order */
+function tiles(answer,extra,isWord,onEnd,hint){
+  const pool=shuffle(answer.concat(extra)).map((t,id)=>({t,id}));
+  if(answer.length>2&&pool.slice(0,answer.length).every((p,i)=>p.t===answer[i]))pool.reverse();
+  let put=[],lock=0,t=1,done=false,first=null;
+  const slots=el("div",{class:"slots","aria-label":"Your answer"}),tray=el("div",{class:"tiles"}),box=el("div",{"aria-live":"polite"});
+  const check=btn("Check it",()=>{
+    let n=0;while(n<answer.length&&put[n]&&put[n].t===answer[n])n++;
+    if(n===answer.length&&put.length===n){done=true;lock=n;draw();return onEnd(t,box,first)}
+    if(t===1){t=2;first=put.map(p=>p.t).join(isWord?" ":"");lock=n;put=put.slice(0,n);draw();nudge(box,(n?"Good start! The green part is right. ":"")+hint)}
+    else{done=true;put=answer.map((a,i)=>({t:a,id:"a"+i}));lock=answer.length;draw();onEnd(0,box,first)}
+  });
+  const undo=btn("Undo",()=>{if(put.length>lock){put.pop();draw()}},"btn alt small");
+  const clear=btn("Clear all",()=>{put=put.slice(0,lock);draw()},"btn alt small");   // green, already-right tiles stay
+  const cls=isWord?"tile word":"tile";
+  function draw(){
+    slots.replaceChildren(...put.map((p,i)=>{const b=btn(p.t,()=>{if(done||i<lock)return;put.splice(i,1);draw()},cls+(i<lock?" lock":""));return b}));
+    tray.replaceChildren(...(done?[]:pool.map(p=>{const u=put.includes(p);const b=btn(p.t,()=>{if(put.length<answer.length){put.push(p);draw()}},cls+(u?" used":""));if(u)b.disabled=true;return b})));
+    check.disabled=put.length!==answer.length;undo.disabled=clear.disabled=put.length<=lock;acts.style.display=done?"none":"";
+  }
+  const acts=el("div",{class:"row"},check,undo,clear);
+  draw();
+  return[slots,tray,acts,box];
+}
+function orderQ(it,skill){
+  frame([el("p",{class:"q"},"Put the words in order to make a sentence."),el("p",{class:"soft"},"Tap a word to use it. Tap it again to put it back."),
+    ...tiles(it.s.split(" "),[],true,(t,box,f)=>{record(it,skill,t,.05,"Word order: "+it.s,{q:"Put the words in order to make a sentence.",a:it.s,f,w:it.s});feedback(box,t,it.s)},"Which word has a capital? Which one has the end mark?")]);
+}
+function spellQ(it,skill){
+  const L=[...it.w];
+  const extra=it.b<1.8?[]:shuffle([..."aeioustrnlckh"].filter(x=>!L.includes(x))).slice(0,it.b<3?2:3);
+  let peeked=!canTalk;
+  const line=it.w+". "+it.s+" "+it.w+".";
+  const peek=el("p",{class:"q",style:"min-height:36px"},"");
+  const flash=()=>{peek.textContent=it.w;setTimeout(()=>peek.textContent="",2500)};
+  frame([el("p",{class:"q"},canTalk?"Listen, then spell the word.":"Look at the word. When it hides, spell it."),
+    el("div",{class:"row"},hear("Hear the word",line),btn("👀 Peek",()=>{peeked=true;flash()},"hear")),peek,
+    ...tiles(L,extra,false,(t,box,f)=>{
+      const n=t===1&&peeked&&canTalk?2:t;                      // a peek counts as a helped try
+      record(it,skill,n,0,"Spell: "+it.w,{q:"Spell the word.",a:it.w,f,w:it.s});
+      feedback(box,n,it.w+". "+it.s)},"Say the word slowly. What sound comes next?")]);
+  if(canTalk)say(line);else flash();
+}
+/* ---- reading ---- */
+function passageView(p){
+  return el("div",{class:"passage"},el("h2",{},p.t),p.x.map(par=>el("p",{},par.split(" ").flatMap(w=>{
+    const s=el("span",{class:"w",onclick:()=>{
+      const clean=w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,"");if(!clean)return;
+      say(clean,true);const k=clean.toLowerCase();S.tap[k]=(S.tap[k]||0)+1;save();
+      s.classList.add("hit");setTimeout(()=>s.classList.remove("hit"),700)}},w);
+    return[s," "]}))));
+}
+function reading(i){
+  const c=S.cur;
+  let p=c.pid&&BANK.reading.find(x=>x.id===c.pid);
+  if(!p){p=pick("reading");c.pid=p.id;save()}
+  const ask=()=>{
+    const[kind,q,o,why]=p.q[i];
+    const it={id:p.id,b:p.b+(kind==="think"?.25:kind==="word"?.1:-.15)};
+    frame([el("p",{class:"q"},q),el("div",{},hear("Hear the question",q)),
+      ...choices(it,o,"reading",p.t+": "+q+" → "+o[0],why,kind==="find"?"Not that one. Look back at the story to find it.":kind==="word"?"Not that one. Read the sentence around that word.":"Not that one. What clues does the story give you?",q),
+      i===2?hear("Hear the whole story",p.x.join(" ")):null],"reading",el("div",{class:"card"},passageView(p)));
+  };
+  if(i>0)return ask();
+  frame([passageView(p),el("p",{class:"soft"},canTalk?"Stuck on a word? Tap it to hear it.":""),el("div",{},btn("I read it all",ask))],"wide");
+}
+/* ---- writing ---- */
+function writeQ(it){
+  let mode="type";
+  const ta=el("textarea",{class:"write",autocapitalize:"off",autocorrect:"off",autocomplete:"off",spellcheck:"false","aria-label":"Write here"});
+  const pad=inkPad(),area=el("div",{}),box=el("div",{"aria-live":"polite"}),act=el("div",{class:"row"});
+  const seg=el("div",{class:"seg"});
+  const setMode=m=>{mode=m;area.replaceChildren(...(m==="type"?[ta]:[pad.canvas,btn("Undo",pad.undo,"btn alt small")]));
+    seg.replaceChildren(...[["type","Type"],["ink","Write by hand"]].map(([k,l])=>{const b=btn(l,()=>setMode(k),"");b.setAttribute("aria-pressed",k===m);return b}));if(m==="ink")requestAnimationFrame(pad.fit)};
+  const review=()=>{
+    const text=ta.value.trim();
+    if(mode==="type"?text.length<3:!pad.strokes.length)return nudge(box,"Put down your first idea. It doesn't have to be perfect.");
+    const list=mode==="type"?checkWriting(text,it):[];
+    const todo=list.filter(x=>!x.ok);
+    const selfs=["I read it out loud to myself.",...(mode==="ink"?["I started with a capital.","I put a mark at the end.","I left spaces between words."]:[])];
+    const cs=selfs.map(s=>{const b=el("button",{class:"check",type:"button","aria-pressed":"false",onclick:()=>{const on=b.classList.toggle("on");b.setAttribute("aria-pressed",on);b.firstChild.textContent=on?"✓":"";done.disabled=!cs.every(x=>x.classList.contains("on"))}},el("b",{}),s);return b});
+    const done=btn("I'm done",()=>{
+      const e={d:Date.now(),q:it.q,b:it.b,r:0};
+      if(mode==="type"){e.text=ta.value.trim();const l2=checkWriting(e.text,it);if(l2.every(x=>x.ok))S.th.writing=clamp(S.th.writing+.08,LO,HI)}
+      else{e.ink=pad.strokes;e.w=pad.w;e.h=pad.h}
+      S.n.writing++;S.journal.unshift(e);S.journal.length=Math.min(S.journal.length,60);
+      S.seen[it.id]={s:S.sess,ok:true};S.cur.i++;save();step()});
+    done.disabled=true;
+    box.className="fb stack"+(todo.length?"":" ok");
+    box.replaceChildren(...[el("h3",{},todo.length?"Good ideas! Now polish it like an author.":mode==="ink"?"Now check it like an author.":"Your sentences look sharp!"),
+      ...todo.map(x=>el("p",{},"✏️ "+x.tip)),...cs,el("div",{class:"row"},done,mode==="type"?btn("Check again",review,"btn alt small"):null)].filter(Boolean));
+    act.replaceChildren();box.scrollIntoView({block:"nearest",behavior:"smooth"});
+  };
+  act.append(btn("Check my writing",review));
+  frame([el("p",{class:"q"},it.q),el("p",{},it.goal),el("div",{},hear("Hear it",it.q+" "+it.goal)),
+    el("div",{class:"bank"},el("span",{style:"background:none;padding:0"},"Words you can use:"),it.bank.map(w=>el("span",{},w))),seg,area,act,box]);
+  setMode("type");
+}
+function checkWriting(t,it){
+  const parts=(t.match(/[^.!?]+[.!?]+["”']?|[^.!?]+$/g)||[]).map(s=>s.trim()).filter(s=>/[A-Za-z]/.test(s));
+  const wc=(t.match(/[A-Za-z']+/g)||[]).length,out=[];
+  out.push({ok:parts.every(s=>/^["“'\s]*[A-Z0-9]/.test(s)),tip:"Start each sentence with a capital letter."});
+  out.push({ok:/[.!?]["”']?$/.test(t),tip:"Put a . or ! or ? at the end."});
+  out.push({ok:!/(^|[^A-Za-z'])i(?=$|[^A-Za-z])/.test(t),tip:"The word I is always a capital."});
+  out.push({ok:parts.length>=it.n,tip:"You have "+parts.length+(parts.length===1?" sentence":" sentences")+". Can you get to "+it.n+"?"});
+  out.push({ok:wc>=it.n*4,tip:"Tell me a little more. What did it look like? Why?"});
+  if(it.must)out.push({ok:new RegExp("\\b"+it.must+"\\b","i").test(t),tip:"Try to use the word \""+it.must+"\"."});
+  return out;
+}
+/* handwriting: finger or Apple Pencil. Once a pencil is used, palms are ignored. */
+function inkPad(){
+  const canvas=el("canvas",{class:"ink","aria-label":"Write with your finger or pencil"}),P={canvas,strokes:[],w:0,h:320};
+  let cur=null,pen=false,pid=null;
+  P.fit=()=>{const r=canvas.getBoundingClientRect();if(!r.width)return;P.w=Math.round(r.width);P.h=Math.round(r.height);drawInk(canvas,P.strokes,P.w,P.h,P.w,P.h)};
+  const at=e=>{const r=canvas.getBoundingClientRect();return[Math.round(e.clientX-r.left),Math.round(e.clientY-r.top)]};
+  canvas.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="pen"){if(!pen&&cur){P.strokes.pop();cur=null}pen=true}
+    else if(pen||cur)return;
+    e.preventDefault();pid=e.pointerId;try{canvas.setPointerCapture(pid)}catch(_){}
+    cur=[...at(e)];P.strokes.push(cur);P.fit()});
+  canvas.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;const[x,y]=at(e),n=cur.length;
+    if(Math.abs(x-cur[n-2])+Math.abs(y-cur[n-1])<2)return;
+    const g=canvas.getContext("2d");g.beginPath();g.moveTo(cur[n-2],cur[n-1]);g.lineTo(x,y);g.stroke();cur.push(x,y)});
+  const up=e=>{if(e.pointerId===pid)cur=null};
+  canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
+  P.undo=()=>{P.strokes.pop();P.fit()};
+  return P;
+}
+function drawInk(cv,strokes,w,h,ow,oh){
+  const d=window.devicePixelRatio||1;cv.width=w*d;cv.height=h*d;
+  const g=cv.getContext("2d");g.scale(d*w/ow,d*h/oh);g.lineWidth=4;g.lineCap=g.lineJoin="round";g.strokeStyle="#15302e";
+  for(const s of strokes){g.beginPath();g.moveTo(s[0],s[1]);if(s.length===2)g.lineTo(s[0]+.1,s[1]);for(let i=2;i<s.length;i+=2)g.lineTo(s[i],s[i+1]);g.stroke()}
+}
+/* ---- end of session ---- */
+function finish(){
+  const c=S.cur,A=ANIMALS[c.a];
+  S.zoo.push({a:c.a,c:c.c,d:Date.now()});S.sess++;S.cur=null;save();
+  const note=c.tries?"You went back and fixed "+c.tries+(c.tries===1?" tricky one":" tricky ones")+". That takes guts.":c.first>=8?"You read so carefully today.":"You stuck with it to the very last fold.";
+  show(el("div",{class:"home"},
+    el("div",{class:"hero"},animal(c.a,c.c,10,9)),
+    el("div",{class:"card stack"},el("h1",{},"It's a "+A.n.toLowerCase()+"!"),el("p",{},note),
+      el("p",{class:"q"},A.f),el("div",{},hear("Hear it",A.f)),el("div",{},btn("Put it in my zoo",home)))));
+}
+function entryBody(j){
+  if(!j.ink)return el("p",{class:"txt"},j.text||"");
+  const cv=el("canvas",{class:"ink",style:"touch-action:auto;height:auto;aspect-ratio:"+j.w+"/"+j.h});
+  requestAnimationFrame(()=>{const w=cv.clientWidth||j.w;drawInk(cv,j.ink,w,w*j.h/j.w,j.w,j.h)});return cv;
+}
+const day=d=>new Date(d).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+function journal(){
+  show(el("div",{class:"top"},el("h2",{style:"flex:1"},"My writing"),btn("Back",home,"quit")),
+    el("div",{class:"card stack"},S.journal.map(j=>el("div",{class:"entry"},el("h3",{},j.q),entryBody(j),el("p",{class:"soft"},day(j.d))))));
+}
+/* ---- grown-ups ---- */
+function gate(){
+  const a=6+(Math.random()*4|0),b=12+(Math.random()*7|0);
+  const inp=el("input",{type:"number",inputmode:"numeric","aria-label":"Answer"}),box=el("p",{});
+  const go=()=>{+inp.value===a*b?parent():(box.textContent="Not quite. Try again.",inp.value="")};
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+  show(el("div",{class:"card stack",style:"max-width:440px;margin:60px auto"},el("h2",{},"Grown-ups only"),el("p",{},"What is "+a+" × "+b+"?"),inp,box,el("div",{class:"row"},btn("Open",go,"btn small"),btn("Back",home,"btn alt small"))));
+}
+const TIPS={
+words:"At dinner, pick one new word and take turns using it in silly sentences.",
+spelling:"Pick three missed words. She says each sound, writes it, covers it, writes it again.",
+sentences:"Say a sentence with a mistake in it and let her be the teacher who fixes it.",
+reading:"Read together for 15 minutes. Stop once and ask, \"How do you know?\" so she points to a clue.",
+writing:"Ask her to write a real note to someone, such as a grandparent, and send it."};
+function parent(){
+  const ks=Object.keys(SKILLS),tested=ks.filter(k=>k!=="writing"&&S.n[k]>=4);
+  const low=tested.length>=2?tested.reduce((a,k)=>S.th[k]<S.th[a]?k:a):null;
+  const taps=Object.entries(S.tap).sort((a,b)=>b[1]-a[1]).slice(0,24);
+  const msg=el("p",{"aria-live":"polite"}),dump=el("textarea",{rows:3,"aria-label":"Backup text",placeholder:"Backup text goes here"});
+  const start=el("select",{style:"font-size:18px;padding:8px;min-height:48px"},[[1.3,"Grade 1"],[2.3,"Grade 2"],[3.3,"Grade 3"]].map(([v,l])=>{const o=el("option",{value:v},l);if(v===S.start)o.selected=true;return o}));
+  const rate=el("select",{style:"font-size:18px;padding:8px;min-height:48px",onchange:e=>{S.rate=+e.target.value;save();say("This is how fast I talk.")}},[[.7,"Slow"],[.85,"Normal"],[1,"Fast"]].map(([v,l])=>{const o=el("option",{value:v},l);if(v===S.rate)o.selected=true;return o}));
+  let armed=false;
+  const reset=btn("Erase and start over",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase everything";return}const n=S.name;S=fresh(+start.value);S.name=n;save();parent()},"btn alt small");
+  show(el("div",{class:"top"},el("h2",{style:"flex:1"},S.name+"'s progress"),btn("Back",home,"quit")),
+  el("div",{class:"stack parent"},
+    el("section",{class:"card"},el("h3",{},"Where she is working"),
+      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":band(S.th[k])))),
+      el("p",{class:"soft"},"Animals finished: "+S.zoo.length+". These levels are rough estimates from this app's own questions. They are not a school test score. Give it three sessions before you trust them. Writing moves mostly on your ratings below."),
+      low?el("p",{},el("b",{},"Try this week ("+SKILLS[low].toLowerCase()+"): "),TIPS[low]):null),
+    el("section",{class:"card"},el("h3",{},"Her writing"),S.journal.length?null:el("p",{class:"soft"},"Nothing yet. Each session ends with a short piece."),
+      S.journal.slice(0,12).map(j=>{const r=el("div",{class:"row"});
+        const paint=()=>r.replaceChildren(...(j.r?[el("span",{class:"soft"},"Rated: "+{1:"too hard",2:"just right",3:"too easy"}[j.r])]:[el("span",{},"This prompt was:"),...[[1,"Too hard",-.3],[2,"Just right",.1],[3,"Too easy",.4]].map(([v,l,d])=>btn(l,()=>{j.r=v;S.th.writing=clamp(S.th.writing+d,LO,HI);save();paint()},"btn alt small"))]));
+        paint();return el("div",{class:"entry"},el("b",{},j.q),entryBody(j),el("p",{class:"soft"},day(j.d)),r)})),
+    el("section",{class:"card"},el("h3",{},"Tricky words she tapped to hear"),el("div",{class:"bank"},taps.length?taps.map(([w,n])=>el("span",{},n>1?w+" ×"+n:w)):el("p",{class:"soft"},"None yet."))),
+    el("section",{class:"card"},el("h3",{},"Missed on the first try"),S.miss.length?S.miss.slice(0,15).map(m=>el("p",{},m.l+(m.fixed?" (got it with help or a second try)":""))):el("p",{class:"soft"},"None yet.")),
+    el("section",{class:"card"},el("h3",{},"Settings"),
+      el("label",{class:"row"},"Voice speed",rate),
+      el("p",{},"Progress lives only on this iPad. Make a backup now and then."),
+      el("div",{class:"row"},btn("Make a backup",()=>{dump.value=JSON.stringify(S);dump.select();msg.textContent="Copy this text and keep it somewhere safe."},"btn alt small"),
+        btn("Restore from text",()=>{try{const o=JSON.parse(dump.value);if(!valid(o))throw 0;S={...fresh(),...o};save();parent()}catch(e){msg.textContent="That text isn't a Paper Zoo backup. Paste the whole thing and try again."}},"btn alt small")),dump,msg,
+      el("div",{class:"row"},"Start at",start,reset))));
+}
+if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
+home();
+</script>
+</body>
+</html>
