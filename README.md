@@ -1,6 +1,7 @@
 # Paper Zoo
 
 Adaptive reading, math, and chess practice for a grade-schooler, made for iPad.
+Up to 6 children can play on one iPad, each with their own progress.
 Every step folds one piece of a mystery origami animal.
 
 - `index.html`: the app, the reading content, and the grown-ups page

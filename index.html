@@ -408,8 +408,17 @@ const band=t=>{const g=Math.floor(t),f=t-g;return (f<.34?"early":f<.67?"middle o
 /* =====================================================================
    3. STORAGE, SPEECH, HELPERS
    ===================================================================== */
-let S=load();
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))return upgrade(o)}catch(e){}return fresh()}
+/* Players: each child has a separate save. Player 1 keeps the original key,
+   so progress made before there were players carries over untouched. */
+const PKEY="paperzoo.players",MAXP=6;
+const keyOf=id=>id===1?KEY:KEY+"."+id;
+function load(id){try{const o=JSON.parse(localStorage.getItem(keyOf(id)));if(valid(o))return upgrade(o)}catch(e){}return null}
+let PL=(()=>{try{const o=JSON.parse(localStorage.getItem(PKEY));if(o&&Array.isArray(o.list))return{list:o.list.filter(id=>load(id)),cur:null}}catch(e){}
+  const old=load(1);return{list:old&&old.name?[1]:[],cur:null}})();
+const savePlayers=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PL))}catch(e){}};
+function usePlayer(id){S=load(id)||fresh();PL.cur=id;savePlayers()}
+let S=fresh();
+if(PL.list.length===1)usePlayer(PL.list[0]);
 /* fill in anything an older save doesn't have, so progress carries over */
 function upgrade(o){
   const f=fresh(o.start||START),s={...f,...o,th:{...f.th,...o.th},n:{...f.n,...o.n}};
@@ -419,8 +428,9 @@ function upgrade(o){
 }
 function valid(o){return !!(o&&o.v===1&&o.th&&o.n&&TRACKS.read.skills.every(k=>Number.isFinite(o.th[k])&&Number.isFinite(o.n[k]))&&Array.isArray(o.zoo)&&Array.isArray(o.journal)&&o.zoo.every(z=>ANIMALS[z.a]&&PAPERS[z.c]))}
 function save(){
+  if(PL.cur==null)return false;
   for(let i=0;i<60;i++){
-    try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+    try{localStorage.setItem(keyOf(PL.cur),JSON.stringify(S));return true}
     catch(e){const old=S.journal.find(j=>j.ink);if(!old)return false;old.ink=null;old.text="(old drawing removed to make room)"}
   }
   return false;
@@ -463,24 +473,43 @@ function animal(a,c,upto=10,fresh=-1){
    ===================================================================== */
 function home(){
   if(canTalk)speechSynthesis.cancel();
-  if(!S.name)return welcome();
+  if(PL.cur==null)return players();
   const card=t=>{const c=S.curs[t],T=TRACKS[t],on=c&&c.i>0;
     return el("button",{type:"button",onclick:()=>{S.track=t;save();startSession()}},
       el("div",{class:"art"},on?animal(c.a,c.c,c.i):t==="math"?picture(["array",3,5]):t==="chess"?sv("svg",{viewBox:"0 0 300 100","aria-hidden":"true"},piece("R",10,0),piece("N",100,0),piece("Q",190,0)):animal(0,0,8)),
       el("h2",{},T.name),el("p",{},T.line),el("span",{class:"go"},on?c.i+" of 10 folds. Keep going →":"New mystery animal →"))};
-  show(el("div",{class:"stack mat-text",style:"margin:16px 0 24px"},el("h1",{},"Hi, "+S.name+"!"),el("p",{},"What do you want to fold with today?")),
+  show(el("div",{class:"stack mat-text",style:"margin:16px 0 24px"},el("div",{class:"row",style:"justify-content:space-between"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),btn(PL.list.length>1?"Switch player":"Add a player",PL.list.length>1?players:welcome,"btn alt small")),el("p",{},"What do you want to fold with today?")),
     el("nav",{class:"menu","aria-label":"Pick a subject"},Object.keys(TRACKS).map(card)),
     S.zoo.length?el("section",{class:"stack",style:"margin-top:32px"},el("h2",{class:"mat-text"},"My paper zoo"),
       el("div",{class:"shelf"},S.zoo.map(z=>btn([animal(z.a,z.c),ANIMALS[z.a].n],()=>say(ANIMALS[z.a].f),"")).reverse())):null,
     el("div",{class:"row",style:"margin-top:28px;justify-content:space-between"},S.journal.length?btn("My writing",journal,"btn alt small"):el("span"),btn("For grown-ups",()=>gate(),"quit")));
 }
+const GRADES=[[1,"Kindergarten"],[1.3,"Grade 1"],[2.3,"Grade 2"],[3.3,"Grade 3"]];
 function welcome(){
-  const inp=el("input",{type:"text",maxlength:20,autocomplete:"off","aria-label":"Your first name",placeholder:"Your first name"});
-  const go=()=>{const v=inp.value.trim();if(!v){inp.focus();return}S.name=v;save();home()};
+  const inp=el("input",{type:"text",maxlength:20,autocomplete:"off","aria-label":"Your first name",placeholder:"Your first name"}),msg=el("p",{"aria-live":"polite"});
+  let g=START;
+  const seg=el("div",{class:"seg",role:"group","aria-label":"Your grade"}),paint=()=>seg.replaceChildren(...GRADES.map(([v,l])=>{const b=btn(l,()=>{g=v;paint()},"");b.setAttribute("aria-pressed",v===g);return b}));paint();
+  const go=()=>{const v=inp.value.trim();if(!v){inp.focus();return}
+    if(PL.list.some(id=>load(id).name.toLowerCase()===v.toLowerCase())){msg.textContent="Someone already has that name. Add a letter, like "+v+" B.";return}
+    const id=Math.max(0,...PL.list)+1;S=fresh(g);S.name=v;PL.list.push(id);PL.cur=id;savePlayers();
+    if(!save()){msg.textContent="This iPad can't save right now. Turn off Private Browsing and try again.";PL.list.pop();PL.cur=null;return}
+    home()};
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
   show(el("div",{class:"home"},
-    el("div",{class:"card stack"},el("h1",{},"Paper Zoo"),el("p",{},"Read, do math, and play chess to fold mystery animals. Every step adds a fold, even when it's tricky."),inp,el("div",{},btn("Let's go",go))),
-    el("div",{class:"hero"},animal(0,0))));
+    el("div",{class:"card stack"},el("h1",{},PL.list.length?"New player":"Paper Zoo"),el("p",{},"Read, do math, and play chess to fold mystery animals. Every step adds a fold, even when it's tricky."),inp,el("p",{},"What grade are you in?"),seg,msg,
+      el("div",{class:"row"},btn("Let's go",go),PL.list.length?btn("Back",players,"btn alt"):null)),
+    el("div",{class:"hero"},animal(PL.list.length%ANIMALS.length,PL.list.length%PAPERS.length))));
+}
+/* who's playing? shown when the app opens and there is more than one child */
+function players(){
+  if(canTalk)speechSynthesis.cancel();
+  if(!PL.list.length)return welcome();
+  show(el("div",{class:"stack mat-text",style:"margin:24px 0"},el("h1",{},"Who's playing?")),
+    el("nav",{class:"menu","aria-label":"Pick a player"},PL.list.map((id,i)=>{const p=load(id)||fresh(),z=p.zoo[p.zoo.length-1];
+      return el("button",{type:"button",onclick:()=>{usePlayer(id);home()}},
+        el("div",{class:"art"},z?animal(z.a,z.c):animal(i%ANIMALS.length,i%PAPERS.length,4)),el("h2",{style:"overflow-wrap:anywhere"},p.name),
+        el("span",{class:"go"},p.zoo.length===1?"1 animal":p.zoo.length+" animals"))})),
+    PL.list.length<MAXP?el("div",{style:"margin-top:24px"},btn("+ New player",welcome,"btn alt small")):null);
 }
 const nextAnimal=()=>{const i=S.sess+Object.values(S.curs).filter(Boolean).length;return{a:i%ANIMALS.length,c:(i+Math.floor(i/ANIMALS.length))%PAPERS.length}};
 
@@ -742,19 +771,19 @@ function gate(){
 }
 const TIPS={
 words:"At dinner, pick one new word and take turns using it in silly sentences.",
-spelling:"Pick three missed words. She says each sound, writes it, covers it, writes it again.",
-sentences:"Say a sentence with a mistake in it and let her be the teacher who fixes it.",
-reading:"Read together for 15 minutes. Stop once and ask, \"How do you know?\" so she points to a clue.",
-add:"Play make-ten: you say a number, she says its partner. Then try it with 20 and 100.",
-place:"Ask her to read numbers she sees on signs and prices. Which digit is worth the most?",
-story:"Have her act out a story problem with snacks. Then ask, \"What is the question asking?\"",
-measure:"Let her tell you the time at every meal, and count the coins in a jar.",
+spelling:"Pick three missed words. Say each sound, write it, cover it, write it again.",
+sentences:"Say a sentence with a mistake in it and let your child be the teacher who fixes it.",
+reading:"Read together for 15 minutes. Stop once and ask, \"How do you know?\" and look for the clue together.",
+add:"Play make-ten: you say a number, your child says its partner. Then try it with 20 and 100.",
+place:"Ask your child to read numbers on signs and prices. Which digit is worth the most?",
+story:"Act out a story problem with snacks. Then ask, \"What is the question asking?\"",
+measure:"Ask your child for the time at every meal, and count the coins in a jar.",
 shapes:"Cut toast or pizza into equal parts and ask what one piece is called.",
 moves:"Put one knight and three coins on a real board. How few moves to collect them all?",
 capture:"In a real game, ask before each move: \"Is anything not guarded? Theirs or yours?\"",
-mate:"Set up a lone king against your queen and king. Let her try to trap it.",
-tactics:"Before she moves, ask, \"What will they do next?\" Just one move ahead is enough.",
-writing:"Ask her to write a real note to someone, such as a grandparent, and send it."};
+mate:"Set up a lone king against your queen and king. Let your child try to trap it.",
+tactics:"Before each move, ask, \"What will they do next?\" Just one move ahead is enough.",
+writing:"Ask for a real note to someone, such as a grandparent, then send it."};
 const chessBand=t=>["just starting","getting it","solid","strong"][clamp(Math.floor(t)-1,0,3)];
 /* small line of her level after each finished session */
 function spark(k,log){
@@ -769,31 +798,34 @@ function parent(tr=S.track){
   const tabs=el("div",{class:"seg",style:"background:#fff"},Object.keys(TRACKS).map(t=>{const b=btn(TRACKS[t].name,()=>parent(t),"");b.setAttribute("aria-pressed",t===tr);return b}));
   const taps=Object.entries(S.tap).sort((a,b)=>b[1]-a[1]).slice(0,24);
   const msg=el("p",{"aria-live":"polite"}),dump=el("textarea",{rows:3,"aria-label":"Backup text",placeholder:"Backup text goes here"});
-  const start=el("select",{style:"font-size:18px;padding:8px;min-height:48px"},[[1.3,"Grade 1"],[2.3,"Grade 2"],[3.3,"Grade 3"]].map(([v,l])=>{const o=el("option",{value:v},l);if(v===S.start)o.selected=true;return o}));
+  const start=el("select",{style:"font-size:18px;padding:8px;min-height:48px"},GRADES.map(([v,l])=>{const o=el("option",{value:v},l);if(v===S.start)o.selected=true;return o}));
   const rate=el("select",{style:"font-size:18px;padding:8px;min-height:48px",onchange:e=>{S.rate=+e.target.value;save();say("This is how fast I talk.")}},[[.7,"Slow"],[.85,"Normal"],[1,"Fast"]].map(([v,l])=>{const o=el("option",{value:v},l);if(v===S.rate)o.selected=true;return o}));
   let armed=false;
-  const reset=btn("Erase everything and start over",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase everything";return}const n=S.name;S=fresh(+start.value);S.name=n;save();parent()},"btn alt small");
+  let sure=false;
+  const remove=btn("Remove "+S.name,()=>{if(!sure){sure=true;remove.textContent="Tap again to remove "+S.name;return}
+    try{localStorage.removeItem(keyOf(PL.cur))}catch(e){}PL.list=PL.list.filter(x=>x!==PL.cur);PL.cur=null;S=fresh();savePlayers();home()},"btn alt small");
+  const reset=btn("Erase "+S.name+"'s progress",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase it all";return}const n=S.name;S=fresh(+start.value);S.name=n;save();parent()},"btn alt small");
   show(el("div",{class:"top"},el("h2",{style:"flex:1"},S.name+"'s progress"),btn("Back",home,"quit")),
   el("div",{class:"stack parent"},tabs,
-    el("section",{class:"card"},el("h3",{},"Where she is working"),
+    el("section",{class:"card"},el("h3",{},"Current levels"),
       ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":tr==="chess"?chessBand(S.th[k]):band(S.th[k])))),
       log.length?el("p",{},el("b",{},"Right on the first try, latest sessions: "),log.slice(-6).map(l=>l.f+"/"+(tr==="read"?9:10)).join("  →  ")):null,
       el("p",{class:"soft"},T.name+" sessions finished: "+log.length+". These levels are rough estimates from this app's own questions. They are not a school test score. Give it three sessions before you trust them. "+(tr==="read"?"Writing moves mostly on your ratings below.":"")),
       low?el("p",{},el("b",{},"Try this week ("+SKILLS[low].toLowerCase()+"): "),TIPS[low]):null),
-    log.length>1?el("section",{class:"card"},el("h3",{},"Progress over time"),el("p",{class:"soft"},"Her level after each session, last 20. Higher is harder work. Small dips are normal."),
+    log.length>1?el("section",{class:"card"},el("h3",{},"Progress over time"),el("p",{class:"soft"},"Level after each session, last 20. Higher is harder work. Small dips are normal."),
       ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),spark(k,log),el("span",{},log[0].th[k].toFixed(1)+" → "+log[log.length-1].th[k].toFixed(1))))):null,
-    tr==="read"&&el("section",{class:"card"},el("h3",{},"Her writing"),S.journal.length?null:el("p",{class:"soft"},"Nothing yet. Each session ends with a short piece."),
+    tr==="read"&&el("section",{class:"card"},el("h3",{},"Writing"),S.journal.length?null:el("p",{class:"soft"},"Nothing yet. Each session ends with a short piece."),
       S.journal.slice(0,12).map(j=>{const r=el("div",{class:"row"});
         const paint=()=>r.replaceChildren(...(j.r?[el("span",{class:"soft"},"Rated: "+{1:"too hard",2:"just right",3:"too easy"}[j.r])]:[el("span",{},"This prompt was:"),...[[1,"Too hard",-.3],[2,"Just right",.1],[3,"Too easy",.4]].map(([v,l,d])=>btn(l,()=>{j.r=v;S.th.writing=clamp(S.th.writing+d,LO,HI);save();paint()},"btn alt small"))]));
         paint();return el("div",{class:"entry"},el("b",{},j.q),entryBody(j),el("p",{class:"soft"},day(j.d)),r)})),
-    tr==="read"&&el("section",{class:"card"},el("h3",{},"Tricky words she tapped to hear"),el("div",{class:"bank"},taps.length?taps.map(([w,n])=>el("span",{},n>1?w+" ×"+n:w)):el("p",{class:"soft"},"None yet."))),
+    tr==="read"&&el("section",{class:"card"},el("h3",{},"Tricky words tapped to hear"),el("div",{class:"bank"},taps.length?taps.map(([w,n])=>el("span",{},n>1?w+" ×"+n:w)):el("p",{class:"soft"},"None yet."))),
     el("section",{class:"card"},el("h3",{},"Missed on the first try"),tr==="chess"&&misses.length?Object.entries(misses.reduce((a,m)=>(a[m.l]=(a[m.l]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).map(([l,n])=>el("p",{},l+(n>1?" ×"+n:""))):misses.length?misses.slice(0,15).map(m=>el("p",{},m.l+(m.fixed?" (got it with help or a second try)":""))):el("p",{class:"soft"},"None yet.")),
     el("section",{class:"card"},el("h3",{},"Settings"),
       el("label",{class:"row"},"Voice speed",rate),
-      el("p",{},"Progress lives only on this iPad. Make a backup now and then."),
+      el("p",{},"Progress lives only on this iPad. A backup covers this player only. Make a backup now and then."),
       el("div",{class:"row"},btn("Make a backup",()=>{dump.value=JSON.stringify(S);dump.select();msg.textContent="Copy this text and keep it somewhere safe."},"btn alt small"),
         btn("Restore from text",()=>{try{const o=JSON.parse(dump.value);if(!valid(o))throw 0;S=upgrade(o);save();parent()}catch(e){msg.textContent="That text isn't a Paper Zoo backup. Paste the whole thing and try again."}},"btn alt small")),dump,msg,
-      el("div",{class:"row"},"Start at",start,reset))));
+      el("div",{class:"row"},"Start at",start,reset,remove))));
 }
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
 </script>
