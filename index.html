@@ -466,7 +466,7 @@ function home(){
   if(!S.name)return welcome();
   const card=t=>{const c=S.curs[t],T=TRACKS[t],on=c&&c.i>0;
     return el("button",{type:"button",onclick:()=>{S.track=t;save();startSession()}},
-      el("div",{class:"art"},on?animal(c.a,c.c,c.i):t==="math"?picture(["array",3,5]):t==="chess"?sv("svg",{viewBox:"0 0 300 100","aria-hidden":"true"},piece("R",10,0),piece("N",100,0),piece("q",190,0)):animal(0,0,8)),
+      el("div",{class:"art"},on?animal(c.a,c.c,c.i):t==="math"?picture(["array",3,5]):t==="chess"?sv("svg",{viewBox:"0 0 300 100","aria-hidden":"true"},piece("R",10,0),piece("N",100,0),piece("Q",190,0)):animal(0,0,8)),
       el("h2",{},T.name),el("p",{},T.line),el("span",{class:"go"},on?c.i+" of 10 folds. Keep going →":"New mystery animal →"))};
   show(el("div",{class:"stack mat-text",style:"margin:16px 0 24px"},el("h1",{},"Hi, "+S.name+"!"),el("p",{},"What do you want to fold with today?")),
     el("nav",{class:"menu","aria-label":"Pick a subject"},Object.keys(TRACKS).map(card)),
@@ -798,7 +798,7 @@ function parent(tr=S.track){
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
 </script>
 <script src="math.js?v=3"></script>
-<script src="chess.js?v=3"></script>
+<script src="chess.js?v=4"></script>
 <script>home();</script>
 </body>
 </html>

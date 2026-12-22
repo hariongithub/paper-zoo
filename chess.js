@@ -260,7 +260,7 @@ mate2:[
 /* Star hunts: [difficulty, piece, stars, walls, extra]. Made fresh each time. */
 const STARS=[[1.0,"R",1,0],[1.1,"B",1,0],[1.2,"Q",1,0],[1.4,"K",1,0],[1.7,"N",1,0],[1.9,"R",2,0],[2.1,"B",2,0],[2.3,"Q",2,0],[2.5,"N",2,0],[2.7,"R",2,5],[3.0,"B",3,4],[3.2,"N",3,0],[3.5,"R",3,8],[3.8,"N",3,6],[4.2,"Q",4,8],[4.5,"N",4,5]];
 const PIECE={P:"pawn",N:"knight",B:"bishop",R:"rook",Q:"queen",K:"king"};
-const HOW={R:"A rook slides in straight lines, as far as it likes.",B:"A bishop slides corner to corner, as far as it likes.",Q:"A queen slides straight or corner to corner.",K:"A king moves just one square, any way.",N:"A knight jumps in an L: two squares, then one to the side."};
+const HOW={P:"A pawn steps forward one square. It takes corner to corner.",R:"A rook slides in straight lines, as far as it likes.",B:"A bishop slides corner to corner, as far as it likes.",Q:"A queen slides straight or corner to corner.",K:"A king moves just one square, any way.",N:"A knight jumps in an L: two squares, then one to the side."};
 
 /* ---------- rules ----------  squares are 0..63, 0 = top left */
 const sqOf=s=>(8-+s[1])*8+s.charCodeAt(0)-97;
@@ -290,18 +290,20 @@ const legalFrom=(b,s)=>{const w=isW(b[s]);return reach(b,s).filter(t=>!inCheck(p
 const legal=(b,w)=>b.flatMap((c,s)=>c&&isW(c)===w?legalFrom(b,s).map(t=>[s,t]):[]);
 const isMate=(b,w)=>inCheck(b,w)&&!legal(b,w).length;
 
-/* ---------- folded paper pieces ---------- */
-const SHAPE={ // [points, shade 0 light, 1 mid, 2 dark]
-P:[["43,34 57,34 66,43 66,53 57,62 43,62 34,53 34,43",0],["50,34 57,34 66,43 66,53 57,62 50,62",1],["42,62 58,62 66,80 34,80",0],["50,62 58,62 66,80 50,80",1],["27,80 73,80 77,90 23,90",2]],
-R:[["26,18 38,18 38,28 45,28 45,18 55,18 55,28 62,28 62,18 74,18 74,38 26,38",0],["50,28 55,28 55,28 62,28 62,18 74,18 74,38 50,38",1],["34,38 66,38 70,78 30,78",0],["50,38 66,38 70,78 50,78",1],["24,78 76,78 80,90 20,90",2]],
-N:[["36,14 48,24 66,34 74,60 72,78 34,78 44,56 28,60 20,50 32,32",0],["48,24 66,34 74,60 72,78 52,78 58,50",1],["36,14 48,24 34,30",2],["26,78 78,78 82,90 22,90",2]],
-B:[["44,6 56,6 56,16 44,16",2],["50,14 70,40 62,56 38,56 30,40",0],["50,14 70,40 62,56 50,56",1],["58,22 65,31 48,48 43,42",2],["40,56 60,56 70,80 30,80",0],["50,56 60,56 70,80 50,80",1],["24,80 76,80 80,90 20,90",2]],
-Q:[["14,26 32,46 36,18 50,42 64,18 68,46 86,26 74,66 26,66",0],["50,42 64,18 68,46 86,26 74,66 50,66",1],["26,66 74,66 70,78 30,78",2],["24,78 76,78 80,90 20,90",0]],
-K:[["45,6 55,6 55,14 63,14 63,23 55,23 55,32 45,32 45,23 37,23 37,14 45,14",2],["50,30 78,38 70,68 30,68 22,38",0],["50,30 78,38 70,68 50,68",1],["30,68 70,68 72,78 28,78",2],["24,78 76,78 80,90 20,90",0]]};
-const TONE={w:["#ffffff","#e3e9ee","#b9c6d1"],b:["#4b3a66","#36284d","#6f5a92"]};
-function piece(c,x,y,cls){
-  const w=isW(c),t=TONE[w?"w":"b"],g=sv("g",{transform:`translate(${x-5} ${y-4}) scale(1.1)`,class:cls||null});
-  for(const[p,s]of SHAPE[c.toUpperCase()])g.append(sv("polygon",{points:p,fill:t[s],stroke:w?"#15302e":"#fff","stroke-width":2,"stroke-linejoin":"round"}));
+/* ---------- the pieces: classic chess-set shapes ---------- */
+const BASE=["path",{d:"M22 91V86Q22 78 31 77H69Q78 78 78 86V91Z"}];
+/* [tag, attributes, "line" for inside details, "dot" for small solid details] */
+const SHAPE={
+P:[["path",{d:"M41 50H59Q60 67 71 78H29Q40 67 41 50Z"}],["circle",{cx:50,cy:34,r:15}],["rect",{x:35,y:47,width:30,height:8,rx:4}],BASE],
+R:[["path",{d:"M35 40H65L70 78H30Z"}],["path",{d:"M25 15H38V24H44V15H56V24H62V15H75V35L67 43H33L25 35Z"}],["path",{d:"M34 43H66"},"line"],BASE],
+N:[["path",{d:"M33 78C33 62 49 57 51 45C45 50 38 50 33 54C28 59 23 61 19 56C14 50 18 45 22 39C26 32 27 28 33 23L34 10L45 18C64 19 78 36 78 58C78 66 76 73 75 78Z"}],["path",{d:"M52 26C64 34 68 48 66 68"},"line"],["circle",{cx:37,cy:33,r:3.6},"dot"],["circle",{cx:24,cy:50,r:2.2},"dot"],BASE],
+B:[["path",{d:"M42 60H58Q59 70 70 78H30Q41 70 42 60Z"}],["path",{d:"M50 15C68 28 72 44 63 56H37C28 44 32 28 50 15Z"}],["circle",{cx:50,cy:11,r:5.5}],["path",{d:"M50 28V46M41 37H59"},"line"],["rect",{x:33,y:54,width:34,height:8,rx:4}],BASE],
+Q:[["path",{d:"M26 62L13 30L31 48L31 18L44 45L50 13L56 45L69 18L69 48L87 30L74 62Z"}],["circle",{cx:13,cy:28,r:5}],["circle",{cx:31,cy:16,r:5}],["circle",{cx:50,cy:11,r:5}],["circle",{cx:69,cy:16,r:5}],["circle",{cx:87,cy:28,r:5}],["path",{d:"M26 61H74L69 78H31Z"}],BASE],
+K:[["path",{d:"M46 4H54V11H61V19H54V30H46V19H39V11H46Z"}],["path",{d:"M50 36C58 23 86 26 82 47C80 57 71 60 71 67H29C29 60 20 57 18 47C14 26 42 23 50 36Z"}],["path",{d:"M50 37V66"},"line"],["rect",{x:28,y:65,width:44,height:13,rx:3}],BASE]};
+function piece(c,x,y){
+  const w=isW(c),fill=w?"#fff":"#2a2a35",edge=w?"#15302e":"#0d0d14",detail=w?"#15302e":"#fff";
+  const g=sv("g",{transform:`translate(${x+2} ${y+2}) scale(.96)`,"stroke-linejoin":"round","stroke-linecap":"round"});
+  for(const[tag,at,kind]of SHAPE[c.toUpperCase()])g.append(sv(tag,{...at,fill:kind==="line"?"none":kind==="dot"?detail:fill,stroke:kind==="dot"?"none":kind==="line"?detail:edge,"stroke-width":kind==="line"?3:3.5}));
   return g;
 }
 const XY=s=>[(s&7)*100,(s>>3)*100];
@@ -404,6 +406,7 @@ function chessQ(it,skill){
         if(mv){mv=null;sel=null}                               // tapping again takes the move back
         if(sel!=null&&legalFrom(b,sel).includes(s)){mv=[sel,s];sel=null}
         else sel=b[s]&&isW(b[s])&&s!==sel?s:null;
+        const c=b[s];if(c)say2.textContent=(isW(c)?"This is your ":"This is the black ")+PIECE[c.toUpperCase()]+". "+HOW[c.toUpperCase()];
         draw()}}));
     check.disabled=undo.disabled=!mv;
   };
@@ -418,6 +421,6 @@ function chessQ(it,skill){
     draw();acts.remove();say2.remove();
     record(it,skill,n,.05,TITLE[it.kind],{q:ASK[it.kind],a:"See the arrow"+(last?" for the first move.":"."),f:first,w:why(),v:["board",it.fen,it.line[0]]});
     feedback(box,n,why())};
-  say2.textContent="Tap a white piece to see where it can go.";
+  say2.textContent="Tap any piece to learn its name. White pieces are yours.";
   draw();chessFrame(ASK[it.kind],holder,[say2,acts,box]);
 }
