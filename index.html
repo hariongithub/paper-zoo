@@ -46,6 +46,23 @@ svg.an{display:block;width:100%;height:100%}
 @keyframes fold{from{transform:rotate(-50deg) scale(0)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.pc.new{animation:none}}
 
+.pic{display:block;width:100%;height:auto}
+.numout{font:700 40px/1 var(--display);min-height:64px;padding:12px 18px;border-bottom:3px solid var(--ink);min-width:160px;justify-self:start}
+.numout.right{background:var(--mint);border-color:var(--good)}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:460px}
+.board{display:block;width:100%;height:auto;border:6px solid var(--ink);border-radius:6px;background:#fff;touch-action:manipulation}
+.board [data-s]{cursor:pointer}
+.glow{animation:glow 1s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}}
+.chess{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.chess>div:first-child{max-width:min(100%,76vh)}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.menu button{background:#fff;color:var(--ink);border-radius:6px;padding:20px;display:grid;gap:12px;align-content:start;text-align:left;border-bottom:8px solid var(--edge)}
+.menu button:active{transform:translateY(3px)}
+.menu .art{height:150px;background:var(--mat);border-radius:4px;padding:10px}
+.menu .art svg{height:100%;width:100%;max-width:none!important;max-height:none!important;border:0;background:none}
+.menu h2{font-size:32px}.menu .go{font-family:var(--display);font-weight:700;color:var(--red-d);font-size:20px}
+.spark{width:100%;height:44px;display:block}
 /* home */
 .home{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;min-height:62vh}
 .home .hero{max-width:420px;width:100%;margin:auto}
@@ -68,6 +85,7 @@ svg.an{display:block;width:100%;height:100%}
 .withmini .mini{display:block}
 .q{font-size:26px;line-height:1.35;font-weight:600}
 .opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:1fr 1fr}
 .opt{text-align:left;font-size:22px;line-height:1.35;min-height:62px;padding:12px 18px;border:2px solid var(--edge);border-bottom-width:5px;border-radius:6px;background:#fff}
 .opt.no{background:#f1f3f2;color:#66797a;text-decoration:line-through}
 .opt.yes{background:var(--mint);border-color:var(--good)}
@@ -99,7 +117,7 @@ canvas.ink{width:100%;height:320px;display:block;border:2px solid var(--edge);bo
 .opt.pick{border-color:var(--ink);background:#fff3cf}
 footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 /* parent */
-.lv{display:grid;grid-template-columns:120px 1fr 150px;gap:14px;align-items:center;font-size:18px}
+.lv{display:grid;grid-template-columns:170px 1fr 170px;gap:14px;align-items:center;font-size:18px}
 .track{height:14px;background:#e4ebea;border-radius:2px;position:relative}
 .track i{position:absolute;inset:0 auto 0 0;background:var(--mat);border-radius:2px}
 .parent{font-size:18px}.parent .card{display:grid;gap:14px}
@@ -109,10 +127,14 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
   .stage,.stage.reading{grid-template-columns:1fr}
   .stage:not(.reading) .side{display:none}
   .top .mini{display:block}
+  .chess{grid-template-columns:1fr}.chess>div:first-child{max-width:min(100%,60vh);margin:0 auto;width:100%}
   .home{grid-template-columns:1fr;min-height:0;gap:20px}.home .hero{max-width:300px}
 }
+@media (max-width:640px){
+  .menu{grid-template-columns:1fr}.menu button{grid-template-columns:96px 1fr;column-gap:16px}.menu .art{height:96px;grid-row:1/4}
+}
 @media (max-width:520px){
-  #app{padding:14px}.card{padding:18px}h1{font-size:38px}.lv{grid-template-columns:90px 1fr}.lv span:last-child{grid-column:2}
+  #app{padding:14px}.card{padding:18px}h1{font-size:38px}.lv{grid-template-columns:110px 1fr}.lv span:last-child{grid-column:2}
 }
 </style>
 </head>
@@ -326,12 +348,24 @@ const PAPERS = [
 /* =====================================================================
    2. ADAPTIVE ENGINE
    ===================================================================== */
-const SKILLS={words:"Words",spelling:"Spelling",sentences:"Sentences",reading:"Reading",writing:"Writing"};
-const KEY="paperzoo.v1", START=2.3, LO=1, HI=4.9;
-const PLAN=["words","spelling","sentences","words","spelling","sentences","read0","read1","read2","writing"];
+const TRACKS={
+  read:{name:"Reading",line:"Words, stories, and writing",skills:["words","spelling","sentences","reading","writing"],
+    plan:["words","spelling","sentences","words","spelling","sentences","read0","read1","read2","writing"]},
+  math:{name:"Math",line:"Numbers, stories, clocks, and shapes",skills:["add","place","story","measure","shapes"],
+    plan:["add","place","story","measure","shapes","add","place","story","measure","shapes"]},
+  chess:{name:"Chess",line:"Star hunts, free pieces, and checkmates",skills:["moves","capture","mate","tactics"],
+    plan:["moves","capture","mate","moves","capture","mate","tactics","capture","mate","tactics"]}
+};
+const SKILLS={words:"Words",spelling:"Spelling",sentences:"Sentences",reading:"Reading",writing:"Writing",
+  add:"Add & take away",place:"Numbers",story:"Word problems",measure:"Time, money, measuring",shapes:"Shapes, groups, fractions",
+  moves:"How pieces move",capture:"Free pieces",mate:"Check & checkmate",tactics:"Planning ahead"};
+const KEY="paperzoo.v1", START=2.3, CHESS_START=1.5, LO=1, HI=4.9;
+const trackOf=k=>Object.keys(TRACKS).find(t=>TRACKS[t].skills.includes(k));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const fresh=(start=START)=>({v:1,name:"",start,th:{words:start,spelling:start,sentences:start,reading:start,writing:start},n:{words:0,spelling:0,sentences:0,reading:0,writing:0},
-  sess:0,zoo:[],seen:{},tap:{},miss:[],journal:[],cur:null,rate:.85});
+const fresh=(start=START)=>({v:1,name:"",start,track:"read",curs:{},log:[],
+  th:Object.fromEntries(Object.keys(SKILLS).map(k=>[k,trackOf(k)==="chess"?CHESS_START:start])),n:Object.fromEntries(Object.keys(SKILLS).map(k=>[k,0])),
+  sess:0,zoo:[],seen:{},tap:{},miss:[],journal:[],rate:.85});
+const PLAN=()=>TRACKS[S.track].plan;
 
 const BANK={
   words:WORDS.map(([b,q,o,why])=>({id:"w:"+q,k:"choice",b,q,o,why})),
@@ -354,7 +388,7 @@ function learn(skill,b,guess,score){
 /* pick the item nearest her sweet spot, avoid repeats, bring missed ones back */
 function pick(skill,used=[]){
   if(!S.n[skill]&&skill!=="writing"){           // first look at this skill: borrow from the others
-    const t=Object.keys(S.n).filter(k=>S.n[k]);
+    const t=TRACKS[trackOf(skill)].skills.filter(k=>S.n[k]&&k!=="writing");
     if(t.length)S.th[skill]=t.reduce((a,k)=>a+S.th[k],0)/t.length;
   }
   const target=S.th[skill]-(S.n[skill]<4?.2:.85);
@@ -363,7 +397,8 @@ function pick(skill,used=[]){
     if(used.includes(it.id))continue;
     let s=Math.abs(it.b-target)+Math.random()*.25;
     const seen=S.seen[it.id];
-    if(seen){const gap=S.sess-seen.s; s+=seen.ok?Math.max(0,2.4-gap*.12):(gap>=1?-.3:3);}
+    if(seen){const gap=S.sess-seen.s; s+=it.fresh?(seen.ok?Math.max(0,.45-gap*.15):gap>=1?-.3:.6)   // math and star hunts are new every time
+        :seen.ok?Math.max(0,2.4-gap*.12):(gap>=1?-.3:3);}
     if(s<bs){bs=s;best=it}
   }
   return best;
@@ -374,8 +409,15 @@ const band=t=>{const g=Math.floor(t),f=t-g;return (f<.34?"early":f<.67?"middle o
    3. STORAGE, SPEECH, HELPERS
    ===================================================================== */
 let S=load();
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))return {...fresh(),...o}}catch(e){}return fresh()}
-function valid(o){return !!(o&&o.v===1&&o.th&&o.n&&Object.keys(SKILLS).every(k=>Number.isFinite(o.th[k])&&Number.isFinite(o.n[k]))&&Array.isArray(o.zoo)&&Array.isArray(o.journal)&&o.zoo.every(z=>ANIMALS[z.a]&&PAPERS[z.c]))}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))return upgrade(o)}catch(e){}return fresh()}
+/* fill in anything an older save doesn't have, so progress carries over */
+function upgrade(o){
+  const f=fresh(o.start||START),s={...f,...o,th:{...f.th,...o.th},n:{...f.n,...o.n}};
+  if(o.cur){s.curs={read:o.cur};delete s.cur}
+  if(!TRACKS[s.track])s.track="read";
+  return s;
+}
+function valid(o){return !!(o&&o.v===1&&o.th&&o.n&&TRACKS.read.skills.every(k=>Number.isFinite(o.th[k])&&Number.isFinite(o.n[k]))&&Array.isArray(o.zoo)&&Array.isArray(o.journal)&&o.zoo.every(z=>ANIMALS[z.a]&&PAPERS[z.c]))}
 function save(){
   for(let i=0;i<60;i++){
     try{localStorage.setItem(KEY,JSON.stringify(S));return true}
@@ -422,39 +464,36 @@ function animal(a,c,upto=10,fresh=-1){
 function home(){
   if(canTalk)speechSynthesis.cancel();
   if(!S.name)return welcome();
-  const last=S.zoo[S.zoo.length-1],mid=S.cur&&S.cur.i>0;
-  show(
-    el("div",{class:"home"},
-      el("div",{class:"stack mat-text"},
-        el("h1",{},"Hi, "+S.name+"!"),
-        el("p",{},mid?"Your animal is waiting. It has "+S.cur.i+" of 10 folds.":"A new mystery animal is ready to fold. Can you guess what it is?"),
-        el("div",{},btn(mid?"Keep folding":"Start folding",startSession)),
-        S.journal.length?el("div",{},btn("My writing",journal,"btn alt small")):null),
-      el("div",{class:"hero"},mid?animal(S.cur.a,S.cur.c,S.cur.i):last?animal(last.a,last.c):animal(nextAnimal().a,nextAnimal().c,3))),
-    S.zoo.length?el("section",{class:"stack",style:"margin-top:28px"},el("h2",{class:"mat-text"},"My paper zoo"),
+  const card=t=>{const c=S.curs[t],T=TRACKS[t],on=c&&c.i>0;
+    return el("button",{type:"button",onclick:()=>{S.track=t;save();startSession()}},
+      el("div",{class:"art"},on?animal(c.a,c.c,c.i):t==="math"?picture(["array",3,5]):t==="chess"?sv("svg",{viewBox:"0 0 300 100","aria-hidden":"true"},piece("R",10,0),piece("N",100,0),piece("q",190,0)):animal(0,0,8)),
+      el("h2",{},T.name),el("p",{},T.line),el("span",{class:"go"},on?c.i+" of 10 folds. Keep going →":"New mystery animal →"))};
+  show(el("div",{class:"stack mat-text",style:"margin:16px 0 24px"},el("h1",{},"Hi, "+S.name+"!"),el("p",{},"What do you want to fold with today?")),
+    el("nav",{class:"menu","aria-label":"Pick a subject"},Object.keys(TRACKS).map(card)),
+    S.zoo.length?el("section",{class:"stack",style:"margin-top:32px"},el("h2",{class:"mat-text"},"My paper zoo"),
       el("div",{class:"shelf"},S.zoo.map(z=>btn([animal(z.a,z.c),ANIMALS[z.a].n],()=>say(ANIMALS[z.a].f),"")).reverse())):null,
-    el("div",{style:"margin-top:32px;text-align:right"},btn("For grown-ups",gate,"quit")));
+    el("div",{class:"row",style:"margin-top:28px;justify-content:space-between"},S.journal.length?btn("My writing",journal,"btn alt small"):el("span"),btn("For grown-ups",()=>gate(),"quit")));
 }
 function welcome(){
   const inp=el("input",{type:"text",maxlength:20,autocomplete:"off","aria-label":"Your first name",placeholder:"Your first name"});
   const go=()=>{const v=inp.value.trim();if(!v){inp.focus();return}S.name=v;save();home()};
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
   show(el("div",{class:"home"},
-    el("div",{class:"card stack"},el("h1",{},"Paper Zoo"),el("p",{},"Read, spell, and write to fold a mystery animal. Every step adds a fold, even when it's tricky."),inp,el("div",{},btn("Let's go",go))),
+    el("div",{class:"card stack"},el("h1",{},"Paper Zoo"),el("p",{},"Read, do math, and play chess to fold mystery animals. Every step adds a fold, even when it's tricky."),inp,el("div",{},btn("Let's go",go))),
     el("div",{class:"hero"},animal(0,0))));
 }
-const nextAnimal=()=>({a:S.sess%ANIMALS.length,c:(S.sess+Math.floor(S.sess/ANIMALS.length))%PAPERS.length});
+const nextAnimal=()=>{const i=S.sess+Object.values(S.curs).filter(Boolean).length;return{a:i%ANIMALS.length,c:(i+Math.floor(i/ANIMALS.length))%PAPERS.length}};
 
 let used=[];
 function startSession(){
   used=[];
-  if(!S.cur){S.cur={...nextAnimal(),i:0,pid:null,first:0,tries:0};save()}
+  if(!S.curs[S.track]){S.curs[S.track]={...nextAnimal(),i:0,pid:null,first:0,tries:0};save()}
   step();
 }
 /* look back at finished questions. Read-only, so her level stays honest.
    The question she left is kept exactly as it was. */
 function lookBack(){
-  const keep=[...app.childNodes],y=scrollY,H=S.cur.hist;let i=H.length-1;
+  const keep=[...app.childNodes],y=scrollY,H=S.curs[S.track].hist;let i=H.length-1;
   if(canTalk)speechSynthesis.cancel();
   const draw=()=>{
     const h=H[i],p=h.p&&BANK.reading.find(x=>x.id===h.p);
@@ -462,7 +501,7 @@ function lookBack(){
     prev.disabled=i===0;next.disabled=i===H.length-1;
     show(el("div",{class:"top"},el("h2",{style:"flex:1"},"Looking back: "+(i+1)+" of "+H.length)),
       el("div",{class:"stage "+(p?"reading":"wide")},p?el("div",{class:"side"},el("div",{class:"card"},passageView(p))):null,
-        el("div",{class:"card stack"},el("p",{class:"q"},h.q),
+        el("div",{class:"card stack"},el("p",{class:"q"},h.q),h.v?el("div",{style:"max-width:min(420px,50vh)"},picture(h.v)):null,
           h.f?el("p",{},"Your first try: "+h.f):null,
           el("div",{class:"fb stack ok"},el("h3",{},"Answer: "+h.a),h.w&&h.w!==h.a?el("p",{},h.w):null),
           el("p",{class:"soft"},h.t===1?"You got this on your first try!":h.t===2?(h.f?"You got this on your second try.":"You got this with a peek."):p?"This one was tricky. Can you find the clue in the story?":"This one was tricky. You will see it again another day."),
@@ -473,36 +512,38 @@ function lookBack(){
 }
 /* frame around every question */
 function frame(main,mode="",side){
-  const c=S.cur;
+  const c=S.curs[S.track];
   show(el("div",{class:"top"+(mode?" withmini":"")},
       el("div",{class:"mini"},animal(c.a,c.c,c.i,c.i-1)),
-      el("div",{class:"bar",role:"img","aria-label":c.i+" of 10 folds done"},PLAN.map((_,i)=>el("i",{class:i<c.i?"on":""}))),
+      el("div",{class:"bar",role:"img","aria-label":c.i+" of 10 folds done"},PLAN().map((_,i)=>el("i",{class:i<c.i?"on":""}))),
       c.hist&&c.hist.length?btn("← Look back",lookBack,"quit"):null,
-      btn("Stop for now",()=>{save();home()},"quit")),
+      btn("Menu",()=>{save();home()},"quit")),
     el("div",{class:"stage "+mode},
       mode==="wide"?null:el("div",{class:"side"},side||[animal(c.a,c.c,c.i,c.i-1),el("p",{},c.i<3?"What could it be?":c.i<8?"Any guesses yet?":"Almost there!")]),
       el("div",{class:"card stack"},main)));
 }
 function step(){
-  const c=S.cur;
-  if(c.i>=PLAN.length)return finish();
-  const what=PLAN[c.i];
+  const c=S.curs[S.track];
+  if(c.i>=PLAN().length)return finish();
+  let what=PLAN()[c.i];
+  if(what==="tactics"&&Math.max(S.th.mate,S.th.capture)<2.7)what="capture";      // not ready to plan ahead yet
+  if(what==="moves"&&c.i>0&&S.th.moves>3.6&&S.th.mate>=2.7)what="tactics";        // knows the moves, so stretch
   if(what.startsWith("read"))return reading(+what[4]);
   const it=pick(what,used);used.push(it.id);
-  ({choice:choiceQ,order:orderQ,spell:spellQ,write:writeQ})[it.k](it,what);
+  ({choice:choiceQ,order:orderQ,spell:spellQ,write:writeQ,math:mathQ,star:starQ,chess:chessQ})[it.k](it,what);
 }
 /* tries: 1 = first try, 2 = second try, 0 = shown the answer */
 function record(it,skill,tries,guess,label,info){
-  (S.cur.hist=S.cur.hist||[]).push({...info,t:tries,p:skill==="reading"?S.cur.pid:null});   // for looking back
+  (S.curs[S.track].hist=S.curs[S.track].hist||[]).push({...info,t:tries,p:skill==="reading"?S.curs[S.track].pid:null});   // for looking back
   learn(skill,it.b,guess,tries===1?1:tries===2?.25:0);
   S.seen[it.id]={s:S.sess,ok:tries===1||skill==="reading"};   // a missed passage does not come straight back
-  if(tries===1)S.cur.first++;
-  if(tries===2)S.cur.tries++;
-  if(tries!==1){S.miss.unshift({k:skill,l:label,d:Date.now(),fixed:tries===2});S.miss.length=Math.min(S.miss.length,40)}
-  S.cur.i++;save();
+  if(tries===1)S.curs[S.track].first++;
+  if(tries===2)S.curs[S.track].tries++;
+  if(tries!==1){S.miss.unshift({k:skill,l:label,d:Date.now(),fixed:tries===2});S.miss.length=Math.min(S.miss.length,120)}
+  S.curs[S.track].i++;save();
 }
-const YAY1=["Yes! You worked that out.","That's it. Careful reading!","Yes! You spotted it.","Right! Nice thinking."];
-const YAY2=["You looked again and got it. That's how readers grow.","Yes! Trying again worked.","You didn't give up, and you got it."];
+const YAY1=["Yes! You worked that out.","That's it. Careful thinking!","Yes! You spotted it.","Right! Nice thinking."];
+const YAY2=["You looked again and got it. That's how brains grow.","Yes! Trying again worked.","You didn't give up, and you got it."];
 function feedback(box,tries,why){
   box.className="fb stack"+(tries?" ok":"");
   const head=tries===1?any(YAY1):tries===2?any(YAY2):"That was a tricky one. Let's learn it.";
@@ -512,7 +553,7 @@ function feedback(box,tries,why){
 }
 const nudge=(box,t)=>{box.className="fb";box.replaceChildren(el("p",{},t))};
 
-function choices(it,opts,skill,label,why,hint,q){
+function choices(it,opts,skill,label,why,hint,q,v){
   const box=el("div",{"aria-live":"polite"});let t=1,done=false,sel=null,first=null;
   const check=btn("Check it",()=>{
     if(done||!sel)return;
@@ -531,8 +572,8 @@ function choices(it,opts,skill,label,why,hint,q){
     },"opt");
     b.setAttribute("aria-pressed","false");if(i===0)b.dataset.r="1";return b;
   });
-  const end=n=>{done=true;bs.forEach(b=>b.disabled=true);check.style.display="none";record(it,skill,n,1/opts.length,label,{q,a:opts[0],f:first,w:why});feedback(box,n,why)};
-  return[el("div",{class:"opts"},bs),el("div",{},check),box];
+  const end=n=>{done=true;bs.forEach(b=>b.disabled=true);check.style.display="none";record(it,skill,n,1/opts.length,label,{q,a:opts[0],f:first,w:why,v});feedback(box,n,why)};
+  return[el("div",{class:"opts"+(opts.every(o=>o.length<13)?" two":"")},bs),el("div",{},check),box];
 }
 function choiceQ(it,skill){
   frame([el("p",{class:"q"},it.q),el("div",{},hear("Hear the question",it.q)),
@@ -591,7 +632,7 @@ function passageView(p){
     return[s," "]}))));
 }
 function reading(i){
-  const c=S.cur;
+  const c=S.curs[S.track];
   let p=c.pid&&BANK.reading.find(x=>x.id===c.pid);
   if(!p){p=pick("reading");c.pid=p.id;save()}
   const ask=()=>{
@@ -624,7 +665,7 @@ function writeQ(it){
       if(mode==="type"){e.text=ta.value.trim();const l2=checkWriting(e.text,it);if(l2.every(x=>x.ok))S.th.writing=clamp(S.th.writing+.08,LO,HI)}
       else{e.ink=pad.strokes;e.w=pad.w;e.h=pad.h}
       S.n.writing++;S.journal.unshift(e);S.journal.length=Math.min(S.journal.length,60);
-      S.seen[it.id]={s:S.sess,ok:true};S.cur.i++;save();step()});
+      S.seen[it.id]={s:S.sess,ok:true};S.curs[S.track].i++;save();step()});
     done.disabled=true;
     box.className="fb stack"+(todo.length?"":" ok");
     box.replaceChildren(...[el("h3",{},todo.length?"Good ideas! Now polish it like an author.":mode==="ink"?"Now check it like an author.":"Your sentences look sharp!"),
@@ -673,9 +714,9 @@ function drawInk(cv,strokes,w,h,ow,oh){
 }
 /* ---- end of session ---- */
 function finish(){
-  const c=S.cur,A=ANIMALS[c.a];
-  S.zoo.push({a:c.a,c:c.c,d:Date.now()});S.sess++;S.cur=null;save();
-  const note=c.tries?"You went back and fixed "+c.tries+(c.tries===1?" tricky one":" tricky ones")+". That takes guts.":c.first>=8?"You read so carefully today.":"You stuck with it to the very last fold.";
+  const c=S.curs[S.track],A=ANIMALS[c.a];
+  S.zoo.push({a:c.a,c:c.c,d:Date.now()});S.sess++;S.log.push({t:S.track,d:Date.now(),f:c.first,th:Object.fromEntries(TRACKS[S.track].skills.map(k=>[k,+S.th[k].toFixed(2)]))});if(S.log.length>300)S.log.shift();S.curs[S.track]=null;save();
+  const note=c.tries?"You went back and fixed "+c.tries+(c.tries===1?" tricky one":" tricky ones")+". That takes guts.":c.first>=8?"You were so careful today.":"You stuck with it to the very last fold.";
   show(el("div",{class:"home"},
     el("div",{class:"hero"},animal(c.a,c.c,10,9)),
     el("div",{class:"card stack"},el("h1",{},"It's a "+A.n.toLowerCase()+"!"),el("p",{},note),
@@ -704,37 +745,60 @@ words:"At dinner, pick one new word and take turns using it in silly sentences."
 spelling:"Pick three missed words. She says each sound, writes it, covers it, writes it again.",
 sentences:"Say a sentence with a mistake in it and let her be the teacher who fixes it.",
 reading:"Read together for 15 minutes. Stop once and ask, \"How do you know?\" so she points to a clue.",
+add:"Play make-ten: you say a number, she says its partner. Then try it with 20 and 100.",
+place:"Ask her to read numbers she sees on signs and prices. Which digit is worth the most?",
+story:"Have her act out a story problem with snacks. Then ask, \"What is the question asking?\"",
+measure:"Let her tell you the time at every meal, and count the coins in a jar.",
+shapes:"Cut toast or pizza into equal parts and ask what one piece is called.",
+moves:"Put one knight and three coins on a real board. How few moves to collect them all?",
+capture:"In a real game, ask before each move: \"Is anything not guarded? Theirs or yours?\"",
+mate:"Set up a lone king against your queen and king. Let her try to trap it.",
+tactics:"Before she moves, ask, \"What will they do next?\" Just one move ahead is enough.",
 writing:"Ask her to write a real note to someone, such as a grandparent, and send it."};
-function parent(){
-  const ks=Object.keys(SKILLS),tested=ks.filter(k=>k!=="writing"&&S.n[k]>=4);
-  const low=tested.length>=2?tested.reduce((a,k)=>S.th[k]<S.th[a]?k:a):null;
+const chessBand=t=>["just starting","getting it","solid","strong"][clamp(Math.floor(t)-1,0,3)];
+/* small line of her level after each finished session */
+function spark(k,log){
+  const p=log.map(l=>l.th[k]).filter(Number.isFinite).slice(-20);if(p.length<2)return null;
+  const x=i=>6+i*548/(p.length-1),y=v=>38-(v-LO)/(HI-LO)*32;
+  return sv("svg",{viewBox:"0 0 560 44",class:"spark",role:"img","aria-label":SKILLS[k]+" level went from "+p[0]+" to "+p[p.length-1]},
+    sv("line",{x1:6,x2:554,y1:38,y2:38,stroke:"#c4d3d0"}),sv("polyline",{points:p.map((v,i)=>x(i)+","+y(v)).join(" "),fill:"none",stroke:"#17605c","stroke-width":3,"stroke-linejoin":"round"}),sv("circle",{cx:x(p.length-1),cy:y(p[p.length-1]),r:5,fill:"#c93a22"}));
+}
+function parent(tr=S.track){
+  const T=TRACKS[tr],ks=T.skills,log=S.log.filter(l=>l.t===tr),tested=ks.filter(k=>k!=="writing"&&S.n[k]>=4);
+  const low=tested.length>=2?tested.reduce((a,k)=>S.th[k]<S.th[a]?k:a):null,misses=S.miss.filter(m=>ks.includes(m.k));
+  const tabs=el("div",{class:"seg",style:"background:#fff"},Object.keys(TRACKS).map(t=>{const b=btn(TRACKS[t].name,()=>parent(t),"");b.setAttribute("aria-pressed",t===tr);return b}));
   const taps=Object.entries(S.tap).sort((a,b)=>b[1]-a[1]).slice(0,24);
   const msg=el("p",{"aria-live":"polite"}),dump=el("textarea",{rows:3,"aria-label":"Backup text",placeholder:"Backup text goes here"});
   const start=el("select",{style:"font-size:18px;padding:8px;min-height:48px"},[[1.3,"Grade 1"],[2.3,"Grade 2"],[3.3,"Grade 3"]].map(([v,l])=>{const o=el("option",{value:v},l);if(v===S.start)o.selected=true;return o}));
   const rate=el("select",{style:"font-size:18px;padding:8px;min-height:48px",onchange:e=>{S.rate=+e.target.value;save();say("This is how fast I talk.")}},[[.7,"Slow"],[.85,"Normal"],[1,"Fast"]].map(([v,l])=>{const o=el("option",{value:v},l);if(v===S.rate)o.selected=true;return o}));
   let armed=false;
-  const reset=btn("Erase and start over",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase everything";return}const n=S.name;S=fresh(+start.value);S.name=n;save();parent()},"btn alt small");
+  const reset=btn("Erase everything and start over",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase everything";return}const n=S.name;S=fresh(+start.value);S.name=n;save();parent()},"btn alt small");
   show(el("div",{class:"top"},el("h2",{style:"flex:1"},S.name+"'s progress"),btn("Back",home,"quit")),
-  el("div",{class:"stack parent"},
+  el("div",{class:"stack parent"},tabs,
     el("section",{class:"card"},el("h3",{},"Where she is working"),
-      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":band(S.th[k])))),
-      el("p",{class:"soft"},"Animals finished: "+S.zoo.length+". These levels are rough estimates from this app's own questions. They are not a school test score. Give it three sessions before you trust them. Writing moves mostly on your ratings below."),
+      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":tr==="chess"?chessBand(S.th[k]):band(S.th[k])))),
+      log.length?el("p",{},el("b",{},"Right on the first try, latest sessions: "),log.slice(-6).map(l=>l.f+"/"+(tr==="read"?9:10)).join("  →  ")):null,
+      el("p",{class:"soft"},T.name+" sessions finished: "+log.length+". These levels are rough estimates from this app's own questions. They are not a school test score. Give it three sessions before you trust them. "+(tr==="read"?"Writing moves mostly on your ratings below.":"")),
       low?el("p",{},el("b",{},"Try this week ("+SKILLS[low].toLowerCase()+"): "),TIPS[low]):null),
-    el("section",{class:"card"},el("h3",{},"Her writing"),S.journal.length?null:el("p",{class:"soft"},"Nothing yet. Each session ends with a short piece."),
+    log.length>1?el("section",{class:"card"},el("h3",{},"Progress over time"),el("p",{class:"soft"},"Her level after each session, last 20. Higher is harder work. Small dips are normal."),
+      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),spark(k,log),el("span",{},log[0].th[k].toFixed(1)+" → "+log[log.length-1].th[k].toFixed(1))))):null,
+    tr==="read"&&el("section",{class:"card"},el("h3",{},"Her writing"),S.journal.length?null:el("p",{class:"soft"},"Nothing yet. Each session ends with a short piece."),
       S.journal.slice(0,12).map(j=>{const r=el("div",{class:"row"});
         const paint=()=>r.replaceChildren(...(j.r?[el("span",{class:"soft"},"Rated: "+{1:"too hard",2:"just right",3:"too easy"}[j.r])]:[el("span",{},"This prompt was:"),...[[1,"Too hard",-.3],[2,"Just right",.1],[3,"Too easy",.4]].map(([v,l,d])=>btn(l,()=>{j.r=v;S.th.writing=clamp(S.th.writing+d,LO,HI);save();paint()},"btn alt small"))]));
         paint();return el("div",{class:"entry"},el("b",{},j.q),entryBody(j),el("p",{class:"soft"},day(j.d)),r)})),
-    el("section",{class:"card"},el("h3",{},"Tricky words she tapped to hear"),el("div",{class:"bank"},taps.length?taps.map(([w,n])=>el("span",{},n>1?w+" ×"+n:w)):el("p",{class:"soft"},"None yet."))),
-    el("section",{class:"card"},el("h3",{},"Missed on the first try"),S.miss.length?S.miss.slice(0,15).map(m=>el("p",{},m.l+(m.fixed?" (got it with help or a second try)":""))):el("p",{class:"soft"},"None yet.")),
+    tr==="read"&&el("section",{class:"card"},el("h3",{},"Tricky words she tapped to hear"),el("div",{class:"bank"},taps.length?taps.map(([w,n])=>el("span",{},n>1?w+" ×"+n:w)):el("p",{class:"soft"},"None yet."))),
+    el("section",{class:"card"},el("h3",{},"Missed on the first try"),tr==="chess"&&misses.length?Object.entries(misses.reduce((a,m)=>(a[m.l]=(a[m.l]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).map(([l,n])=>el("p",{},l+(n>1?" ×"+n:""))):misses.length?misses.slice(0,15).map(m=>el("p",{},m.l+(m.fixed?" (got it with help or a second try)":""))):el("p",{class:"soft"},"None yet.")),
     el("section",{class:"card"},el("h3",{},"Settings"),
       el("label",{class:"row"},"Voice speed",rate),
       el("p",{},"Progress lives only on this iPad. Make a backup now and then."),
       el("div",{class:"row"},btn("Make a backup",()=>{dump.value=JSON.stringify(S);dump.select();msg.textContent="Copy this text and keep it somewhere safe."},"btn alt small"),
-        btn("Restore from text",()=>{try{const o=JSON.parse(dump.value);if(!valid(o))throw 0;S={...fresh(),...o};save();parent()}catch(e){msg.textContent="That text isn't a Paper Zoo backup. Paste the whole thing and try again."}},"btn alt small")),dump,msg,
+        btn("Restore from text",()=>{try{const o=JSON.parse(dump.value);if(!valid(o))throw 0;S=upgrade(o);save();parent()}catch(e){msg.textContent="That text isn't a Paper Zoo backup. Paste the whole thing and try again."}},"btn alt small")),dump,msg,
       el("div",{class:"row"},"Start at",start,reset))));
 }
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
-home();
 </script>
+<script src="math.js?v=3"></script>
+<script src="chess.js?v=3"></script>
+<script>home();</script>
 </body>
 </html>
