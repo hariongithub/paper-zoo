@@ -11,5 +11,10 @@ Every step folds one piece of a mystery origami animal.
 - `chess.js`: chess rules, board, and puzzles (each checked with Stockfish)
 - `little.js`: Little Kid mode for ages 3-4 (spoken games, no reading)
 
+- `shlokas.js`, `shloka-data.js`: Hanuman Chalisa and short shlokas (off until a grown-up turns them on)
+- `move.js`: family voice recordings and moving a player to another device
+- `play.js`: memory match, fox and owl, patterns, pawn race
+- `make.js`: recipes, crafts, and dress-up
+
 Progress stays in the browser on the device. Nothing is sent anywhere.
-When you change `math.js`, `chess.js`, or `little.js`, raise the `?v=` number near the end of `index.html`.
+When you change any `.js` file, raise the `?v=` number near the end of `index.html`.
