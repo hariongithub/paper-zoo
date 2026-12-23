@@ -181,6 +181,22 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 .ldone{display:grid;gap:28px;justify-items:center;padding-top:16px}.lbig{width:min(440px,80vw);aspect-ratio:1}
 @media (max-width:640px){.lmenu{grid-template-columns:1fr 1fr}.lthing{width:112px;height:112px}}
 @media (prefers-reduced-motion:reduce){.help,.no{animation:none}}
+.ltabs{display:flex;gap:14px;margin-bottom:18px}.ltab{display:flex;align-items:center;gap:12px;font:700 28px var(--display);min-height:80px;padding:8px 32px 8px 22px;border-radius:20px;color:#fff;background:rgba(255,255,255,.14)}.ltab span{font-size:42px;line-height:1}.ltab[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.lopts.n5,.lopts.n6{max-width:820px;margin-left:auto;margin-right:auto;gap:20px}.lopts.n5 .lopt,.lopts.n6 .lopt{width:min(230px,28vw);padding:16px}
+.lpaint{width:100%;height:58vh;border-radius:18px;background:#fff;touch-action:none;display:block;margin-top:14px}
+.ldots{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.ldot{width:66px;height:66px;border-radius:50%;border:5px solid #fff;touch-action:manipulation}.ldot.on{outline:6px solid var(--sun);transform:scale(1.1)}.ldot.st{background:#fff;font-size:34px;line-height:1}
+.lcolor{height:60vh;max-width:100%;touch-action:none;background:rgba(255,255,255,.12);border-radius:18px;margin-top:14px}
+.lband{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}.lnote{background:rgba(255,255,255,.14);border-radius:22px;padding:14px;touch-action:none;height:min(260px,34vh)}.lnote svg{pointer-events:none}
+.bop{animation:bop .35s}@keyframes bop{40%{transform:scale(1.14) rotate(-4deg)}}
+.lbub{position:relative;height:74vh;overflow:hidden;border-radius:18px;margin-top:10px;touch-action:none}.lbubble{position:absolute;left:0;top:0;border-radius:50%;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#fff,#d6f1ff 45%,#8fd0f5);border:4px solid rgba(255,255,255,.85);touch-action:none}.lbubble svg{width:62%;height:62%;display:block;pointer-events:none}.lbubble.popped{opacity:0;transition:opacity .15s}
+.lfeed{width:min(320px,60vw);height:min(300px,36vh)}.lsnacks{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.lsnack{width:120px;height:120px;background:#fff;border-radius:22px;padding:10px;touch-action:none;transition:opacity .2s,transform .3s}.lsnack.gone{transform:translateY(-60px) scale(.3)}.lsnack svg{width:100%;height:100%;pointer-events:none}
+.lholes{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin-top:20px}.lhole,.lbit{width:min(160px,26vw);aspect-ratio:1}.lhole svg,.lbit svg{width:100%;height:100%;display:block;pointer-events:none}.lhole:not(.in) svg{opacity:.75}.lbit{touch-action:none;position:relative}.lbit.held{z-index:5}.lhole.in{animation:bop .4s}
+.lpeek{position:relative;height:min(380px,52vh);max-width:900px;margin:40px auto 0}.lbox{position:absolute;top:0;width:31%;height:100%;transition:left .6s ease-in-out;touch-action:none}.lbox svg{width:100%;height:100%;pointer-events:none}.lbox .lid,.lbox .who{position:absolute;inset:0;transition:transform .4s,opacity .3s}.lbox .who{opacity:0}.lbox.open .lid{transform:translateY(-58%) scale(.55)}.lbox.open .who{opacity:1;transform:translateY(16%)}
+.lmove{display:grid;justify-items:center;gap:22px;margin-top:10px;text-align:center}.lmove p{font:700 38px/1.2 var(--display)}.mv{width:min(320px,60vw);height:min(320px,42vh)}.mv svg{width:100%;height:100%}
+.mv.hop{animation:mh .7s ease-in-out infinite alternate}@keyframes mh{to{transform:translateY(-50px)}}.mv.stomp{animation:ms .5s infinite alternate}@keyframes ms{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(10px)}}.mv.flap{animation:mf .3s infinite alternate}@keyframes mf{to{transform:scaleX(.7)}}.mv.tall{animation:mt 2.2s ease-in-out infinite alternate}@keyframes mt{to{transform:scaleY(1.18)}}.mv.sway{animation:mw 1s ease-in-out infinite alternate}@keyframes mw{from{transform:translateX(-30px)}to{transform:translateX(30px)}}.mv.spin{animation:mr 1.6s linear infinite}@keyframes mr{to{transform:rotate(360deg)}}
+.lnight{background:#12203f;border-radius:18px;padding:18px;margin-top:12px;min-height:72vh;transition:background 3s}.lnight.dark{background:#060b18}.lmoon{width:110px;margin-left:auto}.lsleepers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}.lsleep{height:min(230px,26vh);padding:8px;touch-action:none;transition:opacity 1s,filter 1s}.lsleep svg{pointer-events:none}.lsleep.zz{opacity:.55;transform:rotate(6deg)}.lampb{display:grid;justify-items:center;height:auto;border-radius:18px;padding:16px}.lampb .lamp{width:110px}.lampb.win span{color:var(--ink)}
+@media (max-width:640px){.lband{grid-template-columns:repeat(2,1fr)}.lnote{height:20vh}.ltab{font-size:22px;padding:8px 18px}}
+@media (prefers-reduced-motion:reduce){.mv,.bop{animation:none!important}}
 /* parent */
 .lv{display:grid;grid-template-columns:170px 1fr 170px;gap:14px;align-items:center;font-size:18px}
 .track{height:14px;background:#e4ebea;border-radius:2px;position:relative}
@@ -206,7 +222,7 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 </head>
 <body>
 <main id="app"></main>
-<footer>© 2026 Hari. Folded with love. v1</footer>
+<footer>© 2026 Hari. Folded with love. v1.1</footer>
 <script>
 "use strict";
 /* =====================================================================
@@ -918,18 +934,18 @@ function parent(tr=S.track){
     el("section",{class:"card"},el("h3",{},"Missed on the first try"),tr==="chess"&&misses.length?Object.entries(misses.reduce((a,m)=>(a[m.l]=(a[m.l]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).map(([l,n])=>el("p",{},l+(n>1?" ×"+n:""))):misses.length?misses.slice(0,15).map(m=>el("p",{},m.l+(m.fixed?" (got it with help or a second try)":""))):el("p",{class:"soft"},"None yet."))]),
     el("section",{class:"card"},el("h3",{},"Settings"),
       el("label",{class:"row"},"Voice speed",rate),
-      S.little?null:(()=>{const b=el("button",{class:"check"+(S.sh&&S.sh.on?" on":""),type:"button","aria-pressed":!!(S.sh&&S.sh.on),onclick:()=>{S.sh={...(S.sh||{done:{}}),on:!(S.sh&&S.sh.on)};if(S.sh.on)S.room="shlokas";save();parent(tr)}},el("b",{},S.sh&&S.sh.on?"✓":""),"Show the Shlokas room to "+S.name);return b})(),
+      (()=>{const b=el("button",{class:"check"+(S.sh&&S.sh.on?" on":""),type:"button","aria-pressed":!!(S.sh&&S.sh.on),onclick:()=>{S.sh={...(S.sh||{done:{}}),on:!(S.sh&&S.sh.on)};if(S.sh.on&&!S.little)S.room="shlokas";save();parent(tr)}},el("b",{},S.sh&&S.sh.on?"✓":""),"Show the Shlokas room to "+S.name);return b})(),
       S.sh&&S.sh.on?el("div",{},btn("Record the shlokas",voicePage,"btn alt small")):null,
       el("p",{},"Progress lives only on this device. Save a file now and then as a backup, or to play on another device."),
       el("div",{},btn("Move to another device",movePage,"btn alt small")),
       el("div",{class:"row"},"Start at",start,reset,remove)),
-    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1"))));
+    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.1"))));
 }
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
 </script>
 <script src="math.js?v=6"></script>
 <script src="chess.js?v=5"></script>
-<script src="little.js?v=2"></script>
+<script src="little.js?v=3"></script>
 <script src="more.js?v=2"></script>
 <script src="lessons.js?v=2"></script>
 <script src="shloka-data.js?v=1"></script>
@@ -937,6 +953,7 @@ if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSy
 <script src="shlokas.js?v=1"></script>
 <script src="play.js?v=1"></script>
 <script src="make.js?v=1"></script>
+<script src="little-play.js?v=1"></script>
 <script>home();</script>
 </body>
 </html>

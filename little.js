@@ -11,7 +11,7 @@ const SHAPES3={circle:'<circle cx="50" cy="50" r="40"/>',square:'<rect x="13" y=
   heart:'<path d="M50 90C-6 52 10 12 33 12C43 12 49 20 50 27C51 20 57 12 67 12C90 12 106 52 50 90Z"/>',rectangle:'<rect x="5" y="27" width="90" height="46"/>',oval:'<ellipse cx="50" cy="50" rx="46" ry="29"/>',diamond:'<path d="M50 5L84 50L50 95L16 50Z"/>'};
 const PLURAL=["foxes","whales","birds","rabbits","fish","turtles","butterflies","owls"];
 const ONE=["fox","whale","bird","rabbit","fish","turtle","butterfly","owl"];
-const NUMS=["zero","one","two","three","four","five","six","seven","eight"];
+const NUMS=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
 const LETTERS=[..."SAMTOBECRPNIDHLFGUKJWYVXZQ"];
 const an=w=>(/^[aeiou]/.test(w)?"an ":"a ")+w;
 const shapeSvg=(inner,fill)=>{const s=sv("svg",{viewBox:"0 0 100 100","aria-hidden":"true"});const g=sv("g",{fill,stroke:"#15302e","stroke-width":3,"stroke-linejoin":"round"});g.innerHTML=inner;s.append(g);return s};
@@ -32,10 +32,10 @@ let run=0;                                              // stops old timers when
 const book=g=>{S.lk=S.lk||{};return S.lk[g]=S.lk[g]||{lv:g==="count"?3:2,up:0,down:0,it:{}}};
 const knows=r=>r&&r.n>=3&&r.y/r.n>=.75;
 function tally(g,k,first){
-  const b=book(g),r=b.it[k]=b.it[k]||{y:0,n:0},max=g==="count"?8:4,min=2;
+  const b=book(g),r=b.it[k]=b.it[k]||{y:0,n:0},max=g==="count"?10:6,min=2;
   if(r.n>=8){r.y*=.75;r.n*=.75}                         // recent tries count more
   r.n++;if(first)r.y++;
-  if(first){b.down=0;if(++b.up>=3&&b.lv<max){b.lv++;b.up=0}}else{b.up=0;if(++b.down>=2&&b.lv>min){b.lv--;b.down=0}}
+  if(first){b.down=0;if(++b.up>=2&&b.lv<max){b.lv++;b.up=0}}else{b.up=0;if(++b.down>=2&&b.lv>min){b.lv--;b.down=0}}
   save();
 }
 /* fires on touch, so a sliding little finger still counts */
@@ -50,17 +50,19 @@ const navBtn=(cls,label,fn,...kids)=>el("button",{type:"button",class:cls,"aria-
 const after=(ms,fn)=>{const r=run;setTimeout(()=>{if(r===run)fn()},ms)};
 
 function littleHome(){
-  run++;
-  show(el("div",{class:"row mat-text",style:"justify-content:space-between;margin:8px 0 20px"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),
+  run++;stopPlay();
+  const find=S.lroom==="find",tab=(k,icon,t)=>{const b=navBtn("ltab",t,()=>{S.lroom=k;save();say(t);littleHome()},el("span",{},icon),t);b.setAttribute("aria-pressed",(k==="find")===find);return b};
+  const card=(name,pic,fn)=>el("button",{type:"button",onclick:fn},el("div",{class:"art"},pic),el("h2",{},name));
+  show(el("div",{class:"row mat-text",style:"justify-content:space-between;margin:8px 0 16px"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),
       btn(PL.list.length>1?"Switch player":"Add a player",()=>gate(PL.list.length>1?players:welcome),"quit")),
-    el("nav",{class:"lmenu","aria-label":"Pick a game"},Object.keys(GAMES).map(g=>{
-      const pic=g==="count"?el("div",{class:"lcount"},[0,0,0].map(()=>animal(0,0))):GAMES[g].icon();
-      return el("button",{type:"button",onclick:()=>littlePlay(g)},el("div",{class:"art"},pic),el("h2",{},GAMES[g].name))})),
+    el("div",{class:"ltabs"},tab("play","🎈","Play"),tab("find","🔍","Find")),
+    el("nav",{class:"lmenu","aria-label":"Pick a game"},find?Object.keys(GAMES).map(g=>card(GAMES[g].name,g==="count"?el("div",{class:"lcount"},[0,0,0].map(()=>animal(0,0))):GAMES[g].icon(),()=>littlePlay(g)))
+      :[...PLAYS.map(p=>card(p.name,p.icon(),()=>{run++;wakeSound();p.go()})),S.sh&&S.sh.on?card("Shlokas",lampSvg(true),littleListen):null]),
     S.zoo.length?el("div",{class:"shelf",style:"margin-top:28px"},S.zoo.slice(-12).map(z=>btn([animal(z.a,z.c)],()=>say(an(ONE[z.a])+"!"),"")).reverse()):null,
     el("div",{style:"margin-top:28px;text-align:right"},btn("For grown-ups",()=>gate(),"quit")));
 }
 function littlePlay(g){
-  run++;
+  run++;wakeSound();
   const me={g,i:0,first:0,...nextAnimal(),last:null};
   (g==="count"?countRound:findRound)(me);
 }
@@ -83,16 +85,18 @@ function findRound(me){
   const pool=all.slice(0,Math.min(all.length,4+known));
   const w=k=>k===me.last?0:knows(b.it[k])?1:3;           // mostly things still being learned
   let r=Math.random()*pool.reduce((a,k)=>a+w(k),0),k=pool.find(x=>(r-=w(x))<0)||pool.find(x=>x!==me.last);
-  const opts=shuffle([k,...shuffle(pool.filter(x=>x!==k)).slice(0,Math.min(b.lv,4)-1)]);
+  const n=Math.min(b.lv,G.max||6),wide=all.length>pool.length?all.slice(0,Math.max(pool.length,n+1)):pool;
+  const opts=G.opts?G.opts(k,n):shuffle([k,...shuffle(wide.filter(x=>x!==k)).slice(0,n-1)]);
+  const right=G.right?G.right(k,opts):opts.indexOf(k);
   let miss=0,done=false;
-  const bs=opts.map(o=>{const e=tapBtn("lopt",o,()=>{
+  const bs=opts.map((o,oi)=>{const e=tapBtn("lopt",String(o.k||o),()=>{
     if(done)return;
-    if(o===k){done=true;bs.forEach(x=>{if(x!==e)x.classList.add("gone")});e.classList.remove("help");e.classList.add("win");next(me,!miss,k,G.yes(k))}
-    else{miss++;e.classList.remove("no");void e.offsetWidth;e.classList.add("no");say(G.no(o)+" "+G.ask(k));
-      if(miss>=2){bs[opts.indexOf(k)].classList.add("help");bs.forEach((x,i)=>{if(opts[i]!==k)x.classList.add("dim")})}}
-  },G.draw(o));return e});
+    if(oi===right){done=true;bs.forEach(x=>{if(x!==e)x.classList.add("gone")});e.classList.remove("help");e.classList.add("win");next(me,!miss,k,G.yes(k))}
+    else{miss++;e.classList.remove("no");void e.offsetWidth;e.classList.add("no");say(G.no(o,k)+" "+G.ask(k));
+      if(miss>=2){bs[right].classList.add("help");bs.forEach((x,i)=>{if(i!==right)x.classList.add("dim")})}}
+  },G.draw(o));if(oi===right)e.dataset.r="1";return e});
   /* letters show the one to match until the child knows it. With no voice, always show it. */
-  const cue=(me.g==="letters"&&!knows(b.it[k]))||!canTalk?G.draw(k):null;
+  const cue=G.cue?G.cue(k):(me.g==="letters"&&!knows(b.it[k]))||!canTalk?G.draw(k):null;
   littleFrame(me,()=>G.ask(k),el("div",{class:"lopts n"+opts.length},bs),cue);
 }
 /* ---- tap each one and count along ---- */
@@ -109,7 +113,7 @@ function countRound(me){
   },animal(a,c)));
   /* then: how many? shows whether counting means "that many" yet */
   function askHow(){
-    const near=shuffle([n-1,n+1,n+2].filter(x=>x>0&&x<=9)).slice(0,1+(top>3)),opts=[n,...near].sort((x,y)=>x-y);let miss=0,done=false;
+    const near=shuffle([n-1,n+1,n+2].filter(x=>x>0&&x<=12)).slice(0,1+(top>3)),opts=[n,...near].sort((x,y)=>x-y);let miss=0,done=false;
     const q="How many "+PLURAL[a]+"?";
     const os=opts.map(o=>{const e=tapBtn("lopt num",""+o,()=>{if(done)return;
       if(o===n){done=true;os.forEach(x=>{if(x!==e)x.classList.add("gone")});e.classList.add("win");next(me,!miss,""+n,`Yes! ${NUMS[n]} ${name(n)}!`)}
@@ -131,13 +135,13 @@ const LTIPS={colors:"Pick one color and hunt for it around the house. Three thin
 function littleReport(){
   const logs=S.log.filter(l=>l.t==="little"),today=logs.filter(l=>new Date(l.d).toDateString()===new Date().toDateString()).length;
   return[el("section",{class:"card"},el("h3",{},"How it's going"),el("p",{},"Animals made: "+S.zoo.length+". Today: "+today+"."),
-      el("p",{class:"soft"},"\"Usually gets\" means right on the first tap at least 3 times out of 4. With only a few pictures to pick from, some of that is luck. This is play, not a test.")),
-    ...Object.keys(GAMES).map(g=>{const it=(S.lk&&S.lk[g]||{it:{}}).it,ks=Object.keys(it),yes=ks.filter(k=>knows(it[k])),no=ks.filter(k=>!knows(it[k]));
+      el("p",{},"Only the Find games are counted. The Play games have no right answers, so just watch what your child enjoys."),el("p",{class:"soft"},"\"Usually gets\" means right on the first tap at least 3 times out of 4. With only a few pictures to pick from, some of that is luck. This is play, not a test.")),
+    ...Object.keys(GAMES).filter(g=>Object.keys((S.lk&&S.lk[g]||{it:{}}).it).length).map(g=>{const it=(S.lk&&S.lk[g]||{it:{}}).it,ks=Object.keys(it),yes=ks.filter(k=>knows(it[k])),no=ks.filter(k=>!knows(it[k]));
       const chips=a=>el("div",{class:"bank"},a.map(k=>el("span",{},k)));
       return el("section",{class:"card"},el("h3",{},GAMES[g].name),ks.length?null:el("p",{class:"soft"},"Not played yet."),
         yes.length?el("div",{},el("b",{},"Usually gets"),chips(yes)):null,no.length?el("div",{},el("b",{},"Still learning"),chips(no)):null,
-        ks.length?el("p",{},el("b",{},"Try together: "),LTIPS[g]):null)}),
-    el("section",{class:"card"},el("h3",{},"Tips for this age"),el("p",{},"Sit together and talk about what you see. One or two animals is a good sitting."),
+        ks.length&&LTIPS[g]?el("p",{},el("b",{},"Try together: "),LTIPS[g]):null)}),
+    el("section",{class:"card"},el("h3",{},"Tips for this age"),el("p",{},"Sit together and talk about what you see. One or two animals is a good sitting. Goodnight Zoo is a gentle way to stop."),
       el("p",{},"To keep little fingers inside the app, turn on Guided Access: iPad Settings, then Accessibility, then Guided Access. Open Paper Zoo and press the top button (or Home button) three times to start it.")) ];
 }
 addEventListener("contextmenu",e=>{if(S.little&&e.target.closest("button"))e.preventDefault()});
