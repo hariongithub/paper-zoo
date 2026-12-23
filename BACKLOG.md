@@ -3,6 +3,9 @@
 ## Shipped in v1
 Rooms (Learn, Play, Make, Shlokas), Shlokas with family recordings, Move to another device, Kitchen, Crafts, Dress-up, Memory match, Fox and owl, Patterns, Pawn race.
 
+## Shipped in v1.2
+Daily screen time for each child (30 minutes by default), a break screen, and an optional grown-up PIN.
+
 ## Shipped in v1.1
 Little Kid mode: 9 Play activities (paint, bubbles, band, feeding, peekaboo, coloring, shape puzzle, movement, goodnight), 9 more Find games, and a listen-only shlokas card.
 

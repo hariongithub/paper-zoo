@@ -197,6 +197,11 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 .lnight{background:#12203f;border-radius:18px;padding:18px;margin-top:12px;min-height:72vh;transition:background 3s}.lnight.dark{background:#060b18}.lmoon{width:110px;margin-left:auto}.lsleepers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}.lsleep{height:min(230px,26vh);padding:8px;touch-action:none;transition:opacity 1s,filter 1s}.lsleep svg{pointer-events:none}.lsleep.zz{opacity:.55;transform:rotate(6deg)}.lampb{display:grid;justify-items:center;height:auto;border-radius:18px;padding:16px}.lampb .lamp{width:110px}.lampb.win span{color:var(--ink)}
 @media (max-width:640px){.lband{grid-template-columns:repeat(2,1fr)}.lnote{height:20vh}.ltab{font-size:22px;padding:8px 18px}}
 @media (prefers-reduced-motion:reduce){.mv,.bop{animation:none!important}}
+/* daily time */
+.breakbox{position:fixed;inset:0;z-index:50;overflow:auto;padding:24px;display:grid;place-items:center;background:var(--mat);color:var(--ink)}
+.lockcard{max-width:620px;width:100%;justify-items:center;text-align:center}.lockcard .row{justify-content:center}.lockart{width:170px;height:170px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-weight:700;border-radius:999px;padding:14px 28px;max-width:92vw;text-align:center;pointer-events:none}
+.pin{-webkit-text-security:disc;letter-spacing:.3em}.link{text-decoration:underline;min-height:44px;font-size:17px;justify-self:start}.lockcard .link{justify-self:center}
 /* parent */
 .lv{display:grid;grid-template-columns:170px 1fr 170px;gap:14px;align-items:center;font-size:18px}
 .track{height:14px;background:#e4ebea;border-radius:2px;position:relative}
@@ -222,7 +227,7 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 </head>
 <body>
 <main id="app"></main>
-<footer>© 2026 Hari. Folded with love. v1.1</footer>
+<footer>© 2026 Hari. Folded with love. v1.2</footer>
 <script>
 "use strict";
 /* =====================================================================
@@ -528,11 +533,12 @@ function el(tag,props,...kids){
   return e;
 }
 const btn=(label,fn,cls="btn")=>el("button",{class:cls,type:"button",onclick:fn},label);
-function show(...n){app.replaceChildren(...n.filter(Boolean));scrollTo(0,0)}
+function show(...n){app.replaceChildren(...n.filter(Boolean));scrollTo(0,0);timeCheck()}
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const any=a=>a[Math.random()*a.length|0];
 const canTalk="speechSynthesis" in window;
-function say(text,slow){
+function say(text,slow,now){
+  if(locked&&!now)return;
   if(!canTalk)return;
   try{speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text.replace(/___/g," blank "));
@@ -577,7 +583,7 @@ function home(){
     ...(S.sh&&S.sh.on?{shlokas:["Shlokas",()=>[tile("Hanuman Chalisa","One verse at a time",lampSvg(true),lit(CHALISA)?lit(CHALISA)+" of "+CHALISA.length+" lamps lit →":"Start →",()=>shlokaMenu("C")),
       tile("Short shlokas","For mornings, study, and thanks",el("div",{class:"lcount"},lampSvg(true),lampSvg(true)),lit(SHLOKAS)?lit(SHLOKAS)+" of "+SHLOKAS.length+" lamps lit →":"Start →",()=>shlokaMenu("S"))]]}:{})};
   const rm=ROOMS[S.room]?S.room:"learn";
-  show(el("div",{class:"row",style:"justify-content:space-between;margin:16px 0 20px;color:#fff"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),btn(PL.list.length>1?"Switch player":"Add a player",PL.list.length>1?players:welcome,"btn alt small")),
+  show(el("div",{class:"row",style:"justify-content:space-between;margin:16px 0 20px;color:#fff"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),btn(PL.list.length>1?"Switch player":"Add a player",()=>PL.list.length>1?players():gate(welcome),"btn alt small")),
     el("div",{class:"rooms",role:"group","aria-label":"Rooms"},Object.entries(ROOMS).map(([k,[l]])=>{const b=btn(l,()=>{S.room=k;save();home()},"");b.setAttribute("aria-pressed",k===rm);return b})),
     el("nav",{class:"menu","aria-label":ROOMS[rm][0]},ROOMS[rm][1]()),
     S.zoo.length?el("section",{class:"stack",style:"margin-top:32px"},el("h2",{class:"mat-text"},"My paper zoo"),
@@ -603,7 +609,7 @@ function welcome(){
   show(el("div",{class:"home"},
     el("div",{class:"card stack"},el("h1",{},PL.list.length?"New player":"Paper Zoo"),el("p",{},"Read, do math, play, and make things. Learning folds mystery animals. Every step adds a fold, even when it's tricky."),inp,el("p",{},"Pick a level"),seg,msg,
       el("div",{class:"row"},btn("Let's go",go),PL.list.length?btn("Back",players,"btn alt"):btn("Bring a player here",bringPlayer,"btn alt small")),
-      el("p",{class:"soft",style:"font-size:16px"},"Grown-ups: names, answers, and writing stay on this device.")),
+      el("p",{class:"soft",style:"font-size:16px"},"Grown-ups: names, answers, and writing stay on this device. Playtime starts at 30 minutes a day. You can change it in For grown-ups.")),
     el("div",{class:"hero"},animal(PL.list.length%ANIMALS.length,PL.list.length%PAPERS.length))));
 }
 /* who's playing? shown when the app opens and there is more than one child */
@@ -614,8 +620,8 @@ function players(){
     el("nav",{class:"menu","aria-label":"Pick a player"},PL.list.map((id,i)=>{const p=load(id)||fresh(),z=p.zoo[p.zoo.length-1];
       return el("button",{type:"button",onclick:()=>{usePlayer(id);home()}},
         el("div",{class:"art"},z?zooPic(z):animal(i%ANIMALS.length,i%PAPERS.length,4)),el("h2",{style:"overflow-wrap:anywhere"},p.name),
-        el("span",{class:"go"},p.zoo.length===1?"1 animal":p.zoo.length+" animals"))})),
-    PL.list.length<MAXP?el("div",{class:"row",style:"margin-top:24px"},btn("+ New player",welcome,"btn alt small"),btn("Bring a player here",bringPlayer,"quit")):btn("Bring a player here",bringPlayer,"quit"));
+        el("span",{class:"go"},leftSec(id,p)<=0?"Done for today":p.zoo.length===1?"1 animal":p.zoo.length+" animals"))})),
+    PL.list.length<MAXP?el("div",{class:"row",style:"margin-top:24px"},btn("+ New player",()=>gate(welcome),"btn alt small"),btn("Bring a player here",()=>gate(bringPlayer),"quit")):btn("Bring a player here",()=>gate(bringPlayer),"quit"));
 }
 const nextAnimal=()=>{const i=S.sess+Object.values(S.curs).filter(Boolean).length;return{a:i%ANIMALS.length,c:(i+Math.floor(i/ANIMALS.length))%PAPERS.length}};
 
@@ -872,13 +878,7 @@ function journal(){
     el("div",{class:"card stack"},S.journal.map(j=>el("div",{class:"entry"},el("h3",{},j.q),entryBody(j),el("p",{class:"soft"},day(j.d))))));
 }
 /* ---- grown-ups ---- */
-function gate(then=parent){
-  const a=6+(Math.random()*4|0),b=12+(Math.random()*7|0);
-  const inp=el("input",{type:"number",inputmode:"numeric","aria-label":"Answer"}),box=el("p",{});
-  const go=()=>{+inp.value===a*b?then():(box.textContent="Not quite. Try again.",inp.value="")};
-  inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
-  show(el("div",{class:"card stack",style:"max-width:440px;margin:60px auto"},el("h2",{},"Grown-ups only"),el("p",{},"What is "+a+" × "+b+"?"),inp,box,el("div",{class:"row"},btn("Open",go,"btn small"),btn("Back",home,"btn alt small"))));
-}
+function gate(then=parent){show(el("div",{class:"card stack gatecard",style:"max-width:440px;margin:60px auto"},gateParts(()=>then(),home)))}
 const TIPS={
 words:"At dinner, pick one new word and take turns using it in silly sentences.",
 spelling:"Pick three missed words. Say each sound, write it, cover it, write it again.",
@@ -914,10 +914,10 @@ function parent(tr=S.track){
   let armed=false;
   let sure=false;
   const remove=btn("Remove "+S.name,()=>{if(!sure){sure=true;remove.textContent="Tap again to remove "+S.name;return}
-    try{localStorage.removeItem(keyOf(PL.cur))}catch(e){}PL.list=PL.list.filter(x=>x!==PL.cur);PL.cur=null;S=fresh();savePlayers();home()},"btn alt small");
-  const reset=btn("Erase "+S.name+"'s progress",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase it all";return}const n=S.name;S=newSave(+start.value);S.name=n;save();parent()},"btn alt small");
+    try{localStorage.removeItem(keyOf(PL.cur))}catch(e){}delete TM[PL.cur];saveTime();PL.list=PL.list.filter(x=>x!==PL.cur);PL.cur=null;S=fresh();savePlayers();home()},"btn alt small");
+  const reset=btn("Erase "+S.name+"'s progress",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase it all";return}const n=S.name,lim=S.limit;S=newSave(+start.value);S.name=n;S.limit=lim;save();parent()},"btn alt small");
   show(el("div",{class:"top"},el("h2",{style:"flex:1"},S.name+"'s progress"),btn("Back",home,"quit")),
-  el("div",{class:"stack parent"},...(S.little?littleReport():[tabs,
+  el("div",{class:"stack parent"},timeSettings(tr),...(S.little?littleReport():[tabs,
     el("section",{class:"card"},el("h3",{},"Current levels"),
       ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":tr==="chess"||tr==="lessons"?chessBand(S.th[k]):band(S.th[k])))),
       log.length?el("p",{},el("b",{},"Right on the first try, latest sessions: "),log.slice(-6).map(l=>l.f+"/"+(l.m||(tr==="read"?9:10))).join("  →  ")):null,
@@ -939,21 +939,22 @@ function parent(tr=S.track){
       el("p",{},"Progress lives only on this device. Save a file now and then as a backup, or to play on another device."),
       el("div",{},btn("Move to another device",movePage,"btn alt small")),
       el("div",{class:"row"},"Start at",start,reset,remove)),
-    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.1"))));
+    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.2"))));
 }
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
 </script>
 <script src="math.js?v=6"></script>
 <script src="chess.js?v=5"></script>
-<script src="little.js?v=3"></script>
+<script src="little.js?v=4"></script>
 <script src="more.js?v=2"></script>
 <script src="lessons.js?v=2"></script>
 <script src="shloka-data.js?v=1"></script>
-<script src="move.js?v=1"></script>
+<script src="move.js?v=2"></script>
 <script src="shlokas.js?v=1"></script>
 <script src="play.js?v=1"></script>
 <script src="make.js?v=1"></script>
 <script src="little-play.js?v=1"></script>
+<script src="timer.js?v=1"></script>
 <script>home();</script>
 </body>
 </html>

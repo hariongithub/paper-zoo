@@ -11,6 +11,7 @@ const player=new Audio();let playUrl=null;
 function stopVoice(){player.pause();player.onended=null;if(playUrl){URL.revokeObjectURL(playUrl);playUrl=null}}
 /* plays the family's clip, or a clip that ships with the app. false = no voice yet */
 async function playVoice(id,rate=1,done){
+  if(locked)return false;
   stopVoice();if(canTalk)speechSynthesis.cancel();
   const c=await vget(id).catch(()=>null);
   if(c){playUrl=URL.createObjectURL(new Blob([c.buf],{type:c.type}));player.src=playUrl}
