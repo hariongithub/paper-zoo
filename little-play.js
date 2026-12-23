@@ -141,7 +141,7 @@ function nightPlay(){
   const moon=el("div",{class:"lmoon"},emo("🌙")),end=el("p",{class:"mat-text",style:"text-align:center;font-size:30px;min-height:46px"},"");
   const bs=pick.map(i=>{const b=tapBtn("lsleep",ONE[i],()=>{if(b.classList.contains("zz"))return say("Shh.");b.classList.add("zz");
     b.querySelectorAll("circle").forEach(c=>c.replaceWith(sv("path",{d:`M${+c.getAttribute("cx")-7} ${c.getAttribute("cy")}q7 7 14 0`,fill:"none",stroke:"#15302e","stroke-width":3,"stroke-linecap":"round"})));
-    tone(392-awake*14,"sine",.9,.15);say(`Good night, ${ONE[i]}.`);if(!--awake)after(2400,()=>{page.classList.add("dark");end.textContent="Good night, "+S.name+".";say(`Everyone is asleep. Good night, ${S.name}. Time to rest.`)})},animal(i,i%PAPERS.length));return b});
+    tone(392-awake*14,"sine",.9,.15);say(`Good night, ${ONE[i]}.`);if(!--awake)after(2400,()=>{page.classList.add("dark");end.textContent="Good night, "+S.name+".";say(`Everyone is asleep. Good night. Time to rest.`)})},animal(i,i%PAPERS.length));return b});
   const page=el("div",{class:"lnight"},moon,el("div",{class:"lsleepers"},bs),end);playPage(page,"The animals are sleepy. Tap each one to say good night.");
 }
 /* ---- shlokas for little ones: just listen ---- */

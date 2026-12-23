@@ -53,7 +53,7 @@ const BREAKS=["Get a drink of water.","Draw something you saw today.","Go outsid
 function lock(){
   if(locked)return;overSince=0;saveTime();
   const card=el("div",{class:"card stack lockcard"}),box=el("div",{class:"breakbox",role:"dialog","aria-modal":"true","aria-label":"Time for a break"},card);locked={box,asking:false};
-  if(typeof stopRec==="function")stopRec();stopVoice();if(canTalk)speechSynthesis.cancel();
+  if(typeof stopRec==="function")stopRec();stopVoice();hush();
   app.inert=true;document.body.append(box);document.querySelector(".toast")?.remove();
   const idea=any(BREAKS),line=`You've played for ${mins(today().used)} today. Nice work, ${S.name}!`;
   const main=()=>{locked.asking=false;card.replaceChildren(el("div",{class:"lockart"},S.zoo.length?zooPic(S.zoo[S.zoo.length-1]):animal(7,1)),el("h1",{},"Time for a break"),el("p",{class:"q"},line),el("p",{},"Try this: "+idea),

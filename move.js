@@ -12,7 +12,7 @@ function stopVoice(){player.pause();player.onended=null;if(playUrl){URL.revokeOb
 /* plays the family's clip, or a clip that ships with the app. false = no voice yet */
 async function playVoice(id,rate=1,done){
   if(locked)return false;
-  stopVoice();if(canTalk)speechSynthesis.cancel();
+  stopVoice();hush();
   const c=await vget(id).catch(()=>null);
   if(c){playUrl=URL.createObjectURL(new Blob([c.buf],{type:c.type}));player.src=playUrl}
   else if(VOICE_FILES.includes(id))player.src="audio/"+id+".m4a";else return false;

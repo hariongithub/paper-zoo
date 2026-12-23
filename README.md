@@ -18,5 +18,11 @@ Every step folds one piece of a mystery origami animal.
 - `play.js`: memory match, fox and owl, patterns, pawn race
 - `make.js`: recipes, crafts, and dress-up
 
+- `voice/`, `voice-list.js`: recorded lines, one clip per sentence
+- `tools/`: how the clips are made (`voice_lines.js` lists every fixed line, `make_voice.py` records them)
+
+The voice is Kokoro (Apache 2.0), an open text-to-speech model, run once ahead of time. Nothing is sent to a voice service.
+After changing any text, list the lines and record the new ones. Lines without a clip use the device's own voice.
+
 Progress stays in the browser on the device. Nothing is sent anywhere.
 When you change any `.js` file, raise the `?v=` number near the end of `index.html`.

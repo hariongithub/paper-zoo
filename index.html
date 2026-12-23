@@ -234,7 +234,8 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 </head>
 <body>
 <main id="app"></main>
-<footer>© 2026 Hari. Folded with love. v1.3</footer>
+<footer>© 2026 Hari. Folded with love. v1.4</footer>
+<script src="voice-list.js?v=1"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -552,15 +553,47 @@ const btn=(label,fn,cls="btn")=>el("button",{class:cls,type:"button",onclick:fn}
 function show(...n){app.replaceChildren(...n.filter(Boolean));scrollTo(0,0);timeCheck()}
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const any=a=>a[Math.random()*a.length|0];
-const canTalk="speechSynthesis" in window;
+/* ---------- voice ----------
+   Fixed lines play recorded clips from voice/ (made with the open Kokoro voice model).
+   Lines with changing numbers or names fall back to the device's own voice. */
+const canDevice="speechSynthesis" in window,VOICED=new Set(typeof VOICE_LIST==="string"?VOICE_LIST.match(/.{11}/g)||[]:[]);
+const canTalk=canDevice||VOICED.size>0;
+/* one clip per sentence, so lines can share clips. Kept in step with tts/make_voice.py */
+const voiceSplit=t=>sayMath(t).replace(/___/g," blank ").replace(/\b(Mrs|Mr|Dr)\./g,"$1").replace(/\s+/g," ").trim()
+  .replace(/([^.\s][.!?])\s+/g,"$1\n").replace(/([.!?]["”])\s+(?=["“A-Z0-9])/g,"$1\n").split("\n").filter(x=>/[a-z0-9]/i.test(x));
+const voiceKey=x=>x.toLowerCase().replace(/[“”"]/g,"").replace(/[.!\s]+$/,"").trim();
+function voiceId(key){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<key.length;i++){const c=key.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return(4294967296*(2097151&b)+(a>>>0)).toString(36).padStart(11,"0")}
+const talker=new Audio(),clipUrls=new Map();let talk=0;
+const SILENT="data:audio/wav;base64,"+btoa(atob("UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAAA=")+"\x80".repeat(800));
+/* iPads only let a page play sound after a tap, so the first tap wakes the player */
+let awake=false;
+["pointerup","click"].forEach(e=>addEventListener(e,()=>{if(awake||!talker.paused)return;talker.onended=null;talker.src=SILENT;talker.play().then(()=>{awake=true},()=>{})},{capture:true}));
+function clip(id){                                         // small cache, so repeats start at once
+  if(!clipUrls.has(id)){clipUrls.set(id,fetch("voice/"+id+".mp3").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)));clipUrls.get(id).catch(()=>clipUrls.delete(id));
+    if(clipUrls.size>160){const old=clipUrls.keys().next().value;clipUrls.get(old).then(u=>URL.revokeObjectURL(u),()=>{});clipUrls.delete(old)}}
+  return clipUrls.get(id);
+}
+function hush(){talk++;talker.onended=null;talker.pause();if(canDevice)speechSynthesis.cancel()}
 function say(text,slow,now){
   if(locked&&!now)return;
-  if(!canTalk)return;
-  try{speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text.replace(/___/g," blank "));
-    const vs=speechSynthesis.getVoices();
-    const v=vs.find(v=>/Samantha|Ava|Allison/.test(v.name)&&/^en/.test(v.lang))||vs.find(v=>v.lang==="en-US");
-    if(v)u.voice=v;u.lang="en-US";u.rate=S.rate*(slow?.8:1);speechSynthesis.speak(u);
+  hush();const me=talk,parts=voiceSplit(text),ids=parts.map(x=>voiceId(voiceKey(x)));
+  if(S.dv||!ids.length||!ids.every(i=>VOICED.has(i)))return sayDevice(text,slow);
+  const speed=({.7:.88,.85:1,1:1.12}[S.rate]||1)*(slow?.88:1),urls=ids.map(clip);urls.forEach(u=>u.catch(()=>{}));
+  const step=async i=>{
+    if(me!==talk||i>=urls.length)return;
+    try{const u=await urls[i];if(me!==talk)return;talker.onended=()=>step(i+1);talker.src=u;talker.playbackRate=talker.defaultPlaybackRate=speed;talker.preservesPitch=true;await talker.play()}
+    catch(e){if(me===talk&&e&&e.name!=="AbortError"||me===talk&&!e)sayDevice(parts.slice(i).join(" "),slow)}};       // offline or blocked
+  step(0);
+}
+const GOODV=[/Natural/,/Ava|Zoe|Allison|Samantha/,/Google US English/,/Aria|Jenny/,/Karen|Moira|Tessa/];
+function sayDevice(text,slow){
+  if(!canDevice)return;
+  try{const u=new SpeechSynthesisUtterance(voiceSplit(text).join(" "));
+    const vs=speechSynthesis.getVoices().filter(v=>/^en/.test(v.lang)),us=vs.filter(v=>/^en[-_]US/.test(v.lang));let v=null;
+    for(const g of GOODV){v=us.find(x=>g.test(x.name))||vs.find(x=>g.test(x.name));if(v)break}
+    v=v||us[0];if(v)u.voice=v;u.lang=v?v.lang:"en-US";u.rate=S.rate*(slow?.8:1);u.pitch=1.05;speechSynthesis.speak(u);
   }catch(e){}
 }
 const hear=(label,text)=>canTalk&&btn("🔊 "+label,()=>say(typeof text==="function"?text():text),"hear");
@@ -578,7 +611,7 @@ function animal(a,c,upto=10,fresh=-1){
    4. SCREENS
    ===================================================================== */
 function home(){
-  if(canTalk)speechSynthesis.cancel();
+  hush();
   if(PL.cur==null)return players();
   if(S.little)return littleHome();
   const tile=(name,line,art,go,fn)=>el("button",{type:"button",onclick:fn},el("div",{class:"art"},art),el("h2",{},name),el("p",{},line),el("span",{class:"go"},go));
@@ -632,7 +665,7 @@ function welcome(){
 }
 /* who's playing? shown when the app opens and there is more than one child */
 function players(){
-  if(canTalk)speechSynthesis.cancel();
+  hush();
   if(!PL.list.length)return welcome();
   show(el("div",{class:"stack mat-text",style:"margin:24px 0"},el("h1",{},"Who's playing?")),
     el("nav",{class:"menu","aria-label":"Pick a player"},PL.list.map((id,i)=>{const p=load(id)||fresh(),z=p.zoo[p.zoo.length-1];
@@ -653,7 +686,7 @@ function startSession(){
    The question she left is kept exactly as it was. */
 function lookBack(){
   const keep=[...app.childNodes],y=scrollY,H=S.curs[S.track].hist;let i=H.length-1;
-  if(canTalk)speechSynthesis.cancel();
+  hush();
   const draw=()=>{
     const h=H[i],p=h.p&&BANK.reading.find(x=>x.id===h.p);
     const prev=btn("← Earlier",()=>{i--;draw()},"btn alt small"),next=btn("Later →",()=>{i++;draw()},"btn alt small");
@@ -664,7 +697,7 @@ function lookBack(){
           h.f?el("p",{},"Your first try: "+h.f):null,
           el("div",{class:"fb stack ok"},el("h3",{},"Answer: "+h.a),h.w&&h.w!==h.a?el("p",{},h.w):null),
           el("p",{class:"soft"},h.t===1?"You got this on your first try!":h.t===2?(h.f?"You got this on your second try.":"You got this with a peek."):p?"This one was tricky. Can you find the clue in the story?":"This one was tricky. You will see it again another day."),
-          el("div",{class:"row"},hear("Hear it",h.a+". "+(h.w!==h.a&&h.w||"")),prev,next),
+          el("div",{class:"row"},hear("Hear it",h.w||h.a),prev,next),
           el("div",{},btn("Back to my question",()=>{app.replaceChildren(...keep);scrollTo(0,y)})))));
   };
   draw();
@@ -672,7 +705,7 @@ function lookBack(){
 /* choose a level. Opened from a question, it goes back to the same question unless the level changed. */
 function levelPage(only){
   const keep=[...app.childNodes],y=scrollY,was=only&&gradeOf(only),note=el("p",{class:"soft","aria-live":"polite"},"");
-  if(canTalk)speechSynthesis.cancel();
+  hush();
   const row=t=>{const box=el("div",{class:"grades",role:"group","aria-label":TRACKS[t].name+" level"});
     const paint=()=>{box.replaceChildren(...[0,1,2,3,4].map(g=>{const b=btn(g?"Grade "+g:"My level",()=>{S.gr={...S.gr,[t]:g};save();paint();
         note.textContent=!g?"My level gets harder or easier as you go.":g<baseGrade(t)?"Easy practice is fine! "+(shutRooms().length?"To open the other rooms, use My level or higher.":""):g>baseGrade(t)?"Ooh, a challenge! It's okay to miss some.":"Good pick."},"");
@@ -971,27 +1004,29 @@ function parent(tr=S.track){
     el("section",{class:"card"},el("h3",{},"Missed on the first try"),tr==="chess"&&misses.length?Object.entries(misses.reduce((a,m)=>(a[m.l]=(a[m.l]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).map(([l,n])=>el("p",{},l+(n>1?" ×"+n:""))):misses.length?misses.slice(0,15).map(m=>el("p",{},m.l+(m.fixed?" (got it with help or a second try)":""))):el("p",{class:"soft"},"None yet."))]),
     el("section",{class:"card"},el("h3",{},"Settings"),
       el("label",{class:"row"},"Voice speed",rate),
+      (()=>{const b=el("button",{class:"check"+(S.dv?"":" on"),type:"button","aria-pressed":!S.dv,onclick:()=>{S.dv=S.dv?0:1;save();parent(tr);say("This is how fast I talk.")}},el("b",{},S.dv?"":"✓"),"Natural voice (math with changing numbers still uses the device's voice)");return b})(),
       (()=>{const b=el("button",{class:"check"+(S.sh&&S.sh.on?" on":""),type:"button","aria-pressed":!!(S.sh&&S.sh.on),onclick:()=>{S.sh={...(S.sh||{done:{}}),on:!(S.sh&&S.sh.on)};if(S.sh.on&&!S.little)S.room="shlokas";save();parent(tr)}},el("b",{},S.sh&&S.sh.on?"✓":""),"Show the Shlokas room to "+S.name);return b})(),
       S.sh&&S.sh.on?el("div",{},btn("Record the shlokas",voicePage,"btn alt small")):null,
       el("p",{},"Progress lives only on this device. Save a file now and then as a backup, or to play on another device."),
       el("div",{},btn("Move to another device",movePage,"btn alt small")),
       el("div",{class:"row"},"Start at",start,reset,remove)),
-    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.3"))));
+    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.4"))));
 }
-if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
+if(canDevice)speechSynthesis.getVoices();
+addEventListener("pagehide",()=>hush());
 </script>
-<script src="math.js?v=6"></script>
+<script src="math.js?v=7"></script>
 <script src="chess.js?v=5"></script>
-<script src="little.js?v=4"></script>
+<script src="little.js?v=5"></script>
 <script src="more.js?v=2"></script>
-<script src="lessons.js?v=2"></script>
+<script src="lessons.js?v=3"></script>
 <script src="shloka-data.js?v=1"></script>
-<script src="move.js?v=2"></script>
-<script src="shlokas.js?v=1"></script>
+<script src="move.js?v=3"></script>
+<script src="shlokas.js?v=2"></script>
 <script src="play.js?v=1"></script>
 <script src="make.js?v=1"></script>
-<script src="little-play.js?v=1"></script>
-<script src="timer.js?v=2"></script>
+<script src="little-play.js?v=2"></script>
+<script src="timer.js?v=3"></script>
 <script>home();</script>
 </body>
 </html>

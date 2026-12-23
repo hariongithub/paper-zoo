@@ -3,6 +3,9 @@
 ## Shipped in v1
 Rooms (Learn, Play, Make, Shlokas), Shlokas with family recordings, Move to another device, Kitchen, Crafts, Dress-up, Memory match, Fox and owl, Patterns, Pawn race.
 
+## Shipped in v1.4
+A natural recorded voice for every fixed line. Math with changing numbers still uses the device voice.
+
 ## Shipped in v1.3
 Learn first: Play and Make open after one Learn session a day, or when a grown-up opens them. Children can switch grade for Reading and Math at any time.
 

@@ -25,7 +25,7 @@ const GAMES={
   animals:{name:"Animals",items:()=>ONE,draw:k=>{const i=ONE.indexOf(k);return animal(i,i%PAPERS.length)},ask:k=>`Where is the ${k}?`,yes:k=>`Yes! ${an(k)}!`,no:k=>`That is ${an(k)}.`,icon:()=>animal(4,4)},
   shapes:{name:"Shapes",items:()=>Object.keys(SHAPES3),draw:k=>shapeSvg(SHAPES3[k],"#ff8a1c"),ask:k=>`Find the ${k}!`,yes:k=>`Yes! ${an(k)}!`,no:k=>`That is ${an(k)}.`,icon:()=>shapeSvg(SHAPES3.star,"#ffd21f")},
   letters:{name:"Letters",items:()=>{const f=(S.name[0]||"").toUpperCase();return LETTERS.includes(f)?[f,...LETTERS.filter(x=>x!==f)]:LETTERS},draw:k=>letterSvg(k),
-    ask:k=>`Find the letter ${k}!`,yes:k=>k===(S.name[0]||"").toUpperCase()?`Yes! ${k}! ${k} is for ${S.name}!`:`Yes! ${k}!`,no:k=>`That is ${k}.`,icon:()=>letterSvg((S.name[0]||"A").toUpperCase(),"#ffd21f")}
+    ask:k=>`Find the letter ${k}!`,yes:k=>k===(S.name[0]||"").toUpperCase()?`Yes! ${k}! That is your letter!`:`Yes! ${k}!`,no:k=>`That is ${k}.`,icon:()=>letterSvg((S.name[0]||"A").toUpperCase(),"#ffd21f")}
 };
 const ROUNDS=5;
 let run=0;                                              // stops old timers when a screen changes

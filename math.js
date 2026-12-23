@@ -137,9 +137,10 @@ function picture(v){
 }
 /* ---------- the question screen ---------- */
 Object.keys(MATH).forEach(s=>{BANK[s]=MATH[s].map(([b,name,mk])=>({id:"m:"+s+":"+name,k:"math",b,name,mk,fresh:true}))});
+const mathSpoken=q=>q.replace(/−/g,"minus").replace(/×/g,"times").replace(/÷/g,"divided by").replace(/\+/g,"plus").replace(/=\s*\?/g,"equals what").replace(/=/g,"equals").replace(/\?\s*plus/,"what plus").replace(/plus \? /,"plus what ").replace(/, \?/,"");
 function mathQ(it,skill){
   const m=it.mk();
-  const spoken=m.q.replace(/−/g,"minus").replace(/×/g,"times").replace(/÷/g,"divided by").replace(/\+/g,"plus").replace(/=\s*\?/g,"equals what").replace(/=/g,"equals").replace(/\?\s*plus/,"what plus").replace(/plus \? /,"plus what ").replace(/, \?/,"");
+  const spoken=mathSpoken(m.q);
   const label=it.name+": "+m.q+" → "+m.a,head=[el("p",{class:"q"},m.q),m.v?picture(m.v):null,el("div",{},hear("Hear the question",spoken))];
   if(m.o)return frame([...head,...choices(it,[m.a,...m.o],skill,label,m.why,"Not that one. Look closely and try once more.",m.q,m.v)]);
   const box=el("div",{"aria-live":"polite"}),out=el("div",{class:"numout","aria-label":"Your answer"});
