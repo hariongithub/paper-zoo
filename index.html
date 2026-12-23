@@ -56,7 +56,15 @@ svg.an{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.glow{animation:none}}
 .chess{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
 .chess>div:first-child{max-width:min(100%,76vh)}
-.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:10px}
+.lessons button{display:flex;gap:14px;align-items:flex-start;text-align:left;background:#fff;color:var(--ink);border-radius:6px;padding:16px;border-bottom:6px solid var(--edge);min-height:112px}
+.lessons .up{background:#fff3cf;border-color:var(--sun)}
+.lessons .ln{flex:none;width:44px;height:44px;border-radius:50%;background:var(--mat);color:#fff;font:700 22px/44px var(--display);text-align:center}
+.lessons strong,.lessons small,.lessons em{display:block}.lessons strong{font-family:var(--display);font-size:20px;line-height:1.2}.lessons small{font-size:16px;color:var(--soft)}.lessons em{font-style:normal;font-weight:700;font-size:16px;color:var(--red-d)}
+.plates{display:flex;flex-wrap:wrap;gap:14px}
+.plate{width:150px;padding:8px;border-radius:8px;border:2px solid var(--edge);border-bottom-width:5px;background:#eef6f3}
+.plate svg{width:100%;height:80px;max-width:none!important}.plate span{font:700 22px/1.2 var(--display)}
 .menu button{background:#fff;color:var(--ink);border-radius:6px;padding:20px;display:grid;gap:12px;align-content:start;text-align:left;border-bottom:8px solid var(--edge)}
 .menu button:active{transform:translateY(3px)}
 .menu .art{height:150px;background:var(--mat);border-radius:4px;padding:10px}
@@ -163,11 +171,12 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
   .stage,.stage.reading{grid-template-columns:1fr}
   .stage:not(.reading) .side{display:none}
   .top .mini{display:block}
+  .menu,.lessons{grid-template-columns:1fr 1fr}
   .chess{grid-template-columns:1fr}.chess>div:first-child{max-width:min(100%,60vh);margin:0 auto;width:100%}
   .home{grid-template-columns:1fr;min-height:0;gap:20px}.home .hero{max-width:300px}
 }
 @media (max-width:640px){
-  .menu{grid-template-columns:1fr}.menu button{grid-template-columns:96px 1fr;column-gap:16px}.menu .art{height:96px;grid-row:1/4}
+  .menu,.lessons{grid-template-columns:1fr}.menu button{grid-template-columns:96px 1fr;column-gap:16px}.menu .art{height:96px;grid-row:1/4}
 }
 @media (max-width:520px){
   #app{padding:14px}.card{padding:18px}h1{font-size:38px}.lv{grid-template-columns:110px 1fr}.lv span:last-child{grid-column:2}
@@ -389,11 +398,13 @@ const TRACKS={
     plan:["words","spelling","sentences","words","spelling","sentences","read0","read1","read2","writing"]},
   math:{name:"Math",line:"Numbers, stories, clocks, and shapes",skills:["add","place","story","measure","shapes"],
     plan:["add","place","story","measure","shapes","add","place","story","measure","shapes"]},
+  lessons:{name:"Lessons",line:"Learn × and ÷ step by step",skills:["times","divide"],plan:Array(10).fill("lesson")},
   chess:{name:"Chess",line:"Star hunts, free pieces, and checkmates",skills:["moves","capture","mate","tactics"],
     plan:["moves","capture","mate","moves","capture","mate","tactics","capture","mate","tactics"]}
 };
 const SKILLS={words:"Words",spelling:"Spelling",sentences:"Sentences",reading:"Reading",writing:"Writing",
   add:"Add & take away",place:"Numbers",story:"Word problems",measure:"Time, money, measuring",shapes:"Shapes, groups, fractions",
+  times:"Multiplication",divide:"Division",
   moves:"How pieces move",capture:"Free pieces",mate:"Check & checkmate",tactics:"Planning ahead"};
 const KEY="paperzoo.v1", START=2.3, CHESS_START=1.5, LO=1, HI=4.9;
 const trackOf=k=>Object.keys(TRACKS).find(t=>TRACKS[t].skills.includes(k));
@@ -512,9 +523,9 @@ function home(){
   if(PL.cur==null)return players();
   if(S.little)return littleHome();
   const card=t=>{const c=S.curs[t],T=TRACKS[t],on=c&&c.i>0;
-    return el("button",{type:"button",onclick:()=>{S.track=t;save();startSession()}},
-      el("div",{class:"art"},on?animal(c.a,c.c,c.i):t==="math"?picture(["array",3,5]):t==="chess"?sv("svg",{viewBox:"0 0 300 100","aria-hidden":"true"},piece("R",10,0),piece("N",100,0),piece("Q",190,0)):animal(0,0,8)),
-      el("h2",{},T.name),el("p",{},T.line),el("span",{class:"go"},on?c.i+" of 10 folds. Keep going →":"New mystery animal →"))};
+    return el("button",{type:"button",onclick:()=>{S.track=t;save();t==="lessons"?lessonMenu():startSession()}},
+      el("div",{class:"art"},on?animal(c.a,c.c,c.i):t==="math"?picture(["clock",3,0]):t==="lessons"?picture(["plates",3,2]):t==="chess"?sv("svg",{viewBox:"0 0 300 100","aria-hidden":"true"},piece("R",10,0),piece("N",100,0),piece("Q",190,0)):animal(0,0,8)),
+      el("h2",{},T.name),el("p",{},T.line),el("span",{class:"go"},on?c.i+" of 10 folds. Keep going →":t==="lessons"?"Next: "+nextLesson().name+" →":"New mystery animal →"))};
   show(el("div",{class:"stack mat-text",style:"margin:16px 0 24px"},el("div",{class:"row",style:"justify-content:space-between"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),btn(PL.list.length>1?"Switch player":"Add a player",PL.list.length>1?players:welcome,"btn alt small")),el("p",{},"What do you want to fold with today?")),
     el("nav",{class:"menu","aria-label":"Pick a subject"},Object.keys(TRACKS).map(card)),
     S.zoo.length?el("section",{class:"stack",style:"margin-top:32px"},el("h2",{class:"mat-text"},"My paper zoo"),
@@ -595,6 +606,7 @@ function frame(main,mode="",side){
 }
 function step(){
   const c=S.curs[S.track];
+  if(S.track==="lessons")return lessonStep();
   if(c.i>=PLAN().length)return finish();
   let what=PLAN()[c.i];
   if(what==="tactics"&&Math.max(S.th.mate,S.th.capture)<2.7)what="capture";      // not ready to plan ahead yet
@@ -608,6 +620,7 @@ function record(it,skill,tries,guess,label,info){
   (S.curs[S.track].hist=S.curs[S.track].hist||[]).push({...info,t:tries,p:skill==="reading"?S.curs[S.track].pid:null});   // for looking back
   learn(skill,it.b,guess,tries===1?1:tries===2?.25:0);
   S.seen[it.id]={s:S.sess,ok:tries===1||skill==="reading"};   // a missed passage does not come straight back
+  if(it.fact)tallyFact(it.fact,tries===1);
   if(tries===1)S.curs[S.track].first++;
   if(tries===2)S.curs[S.track].tries++;
   if(tries!==1){S.miss.unshift({k:skill,l:label,d:Date.now(),fixed:tries===2});S.miss.length=Math.min(S.miss.length,120)}
@@ -786,8 +799,8 @@ function drawInk(cv,strokes,w,h,ow,oh){
 /* ---- end of session ---- */
 function finish(){
   const c=S.curs[S.track],A=ANIMALS[c.a];
-  S.zoo.push({a:c.a,c:c.c,d:Date.now()});S.sess++;S.log.push({t:S.track,d:Date.now(),f:c.first,th:Object.fromEntries(TRACKS[S.track].skills.map(k=>[k,+S.th[k].toFixed(2)]))});if(S.log.length>300)S.log.shift();S.curs[S.track]=null;save();
-  const note=c.tries?"You went back and fixed "+c.tries+(c.tries===1?" tricky one":" tricky ones")+". That takes guts.":c.first>=8?"You were so careful today.":"You stuck with it to the very last fold.";
+  S.zoo.push({a:c.a,c:c.c,d:Date.now()});S.sess++;S.log.push({t:S.track,d:Date.now(),f:c.first,m:c.m,les:c.les,th:Object.fromEntries(TRACKS[S.track].skills.map(k=>[k,+S.th[k].toFixed(2)]))});if(S.log.length>300)S.log.shift();S.curs[S.track]=null;save();
+  const note=c.tries?"You went back and fixed "+c.tries+(c.tries===1?" tricky one":" tricky ones")+". That takes guts.":c.first>=(c.m?c.m-1:8)?"You were so careful today.":"You stuck with it to the very last fold.";
   show(el("div",{class:"home"},
     el("div",{class:"hero"},animal(c.a,c.c,10,9)),
     el("div",{class:"card stack"},el("h1",{},"It's a "+A.n.toLowerCase()+"!"),el("p",{},note),
@@ -818,6 +831,8 @@ words:"At dinner, pick one new word and take turns using it in silly sentences."
 spelling:"Pick three missed words. Say each sound, write it, cover it, write it again.",
 sentences:"Say a sentence with a mistake in it and let your child be the teacher who fixes it.",
 reading:"Read together for 15 minutes. Stop once and ask, \"How do you know?\" and look for the clue together.",
+times:"Skip the flash cards at first. Ask, \"Can you draw it?\" Then practice three facts a day, not thirty.",
+divide:"Share real things: crackers, crayons, cards. Then ask, \"Which times fact is hiding here?\"",
 add:"Play make-ten: you say a number, your child says its partner. Then try it with 20 and 100.",
 place:"Ask your child to read numbers on signs and prices. Which digit is worth the most?",
 story:"Act out a story problem with snacks. Then ask, \"What is the question asking?\"",
@@ -852,12 +867,13 @@ function parent(tr=S.track){
   show(el("div",{class:"top"},el("h2",{style:"flex:1"},S.name+"'s progress"),btn("Back",home,"quit")),
   el("div",{class:"stack parent"},...(S.little?littleReport():[tabs,
     el("section",{class:"card"},el("h3",{},"Current levels"),
-      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":tr==="chess"?chessBand(S.th[k]):band(S.th[k])))),
-      log.length?el("p",{},el("b",{},"Right on the first try, latest sessions: "),log.slice(-6).map(l=>l.f+"/"+(tr==="read"?9:10)).join("  →  ")):null,
+      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":tr==="chess"||tr==="lessons"?chessBand(S.th[k]):band(S.th[k])))),
+      log.length?el("p",{},el("b",{},"Right on the first try, latest sessions: "),log.slice(-6).map(l=>l.f+"/"+(l.m||(tr==="read"?9:10))).join("  →  ")):null,
       el("p",{class:"soft"},T.name+" sessions finished: "+log.length+". These levels are rough estimates from this app's own questions. They are not a school test score. Give it three sessions before you trust them. "+(tr==="read"?"Writing moves mostly on your ratings below.":"")),
       low?el("p",{},el("b",{},"Try this week ("+SKILLS[low].toLowerCase()+"): "),TIPS[low]):null),
     log.length>1?el("section",{class:"card"},el("h3",{},"Progress over time"),el("p",{class:"soft"},"Level after each session, last 20. Higher is harder work. Small dips are normal."),
       ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),spark(k,log),el("span",{},log[0].th[k].toFixed(1)+" → "+log[log.length-1].th[k].toFixed(1))))):null,
+    ...(tr==="lessons"?lessonReport():[]),
     tr==="read"&&el("section",{class:"card"},el("h3",{},"Writing"),S.journal.length?null:el("p",{class:"soft"},"Nothing yet. Each session ends with a short piece."),
       S.journal.slice(0,12).map(j=>{const r=el("div",{class:"row"});
         const paint=()=>r.replaceChildren(...(j.r?[el("span",{class:"soft"},"Rated: "+{1:"too hard",2:"just right",3:"too easy"}[j.r])]:[el("span",{},"This prompt was:"),...[[1,"Too hard",-.3],[2,"Just right",.1],[3,"Too easy",.4]].map(([v,l,d])=>btn(l,()=>{j.r=v;S.th.writing=clamp(S.th.writing+d,LO,HI);save();paint()},"btn alt small"))]));
@@ -873,10 +889,11 @@ function parent(tr=S.track){
 }
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
 </script>
-<script src="math.js?v=4"></script>
+<script src="math.js?v=5"></script>
 <script src="chess.js?v=4"></script>
 <script src="little.js?v=1"></script>
 <script src="more.js?v=1"></script>
+<script src="lessons.js?v=1"></script>
 <script>home();</script>
 </body>
 </html>

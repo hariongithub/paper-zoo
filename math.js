@@ -110,6 +110,7 @@ function picture(v){
   const dot=(x,y,c,r=11)=>g.push(sv("circle",{cx:x,cy:y,r,fill:c}));
   const txt=(x,y,t,s=16)=>g.push(sv("text",{x,y,"text-anchor":"middle","font-size":s,"font-weight":700,fill:INK},""+t));
   if(k==="board")return boardPicture(...p);
+  if(LPIC[k])return LPIC[k](...p);
   if(k==="dots"){const[a,b]=p;h=70;w=Math.max((a+b)*30+40,120);for(let i=0;i<a+b;i++)dot(22+i*30+(i>=a?20:0),35,i<a?BLUE:CORAL);label=a+" dots and "+b+" dots"}
   else if(k==="cross"){const[a,b]=p;h=60;w=a*30+20;for(let i=0;i<a;i++){const x=22+i*30;dot(x,30,i<a-b?BLUE:"#c9d6d4");if(i>=a-b)g.push(sv("path",{d:`M${x-11} 19l22 22m0-22l-22 22`,stroke:INK,"stroke-width":3}))}label=a+" dots, "+b+" crossed out"}
   else if(k==="ten"){w=190;h=84;for(let i=0;i<10;i++){const x=6+i%5*36,y=6+(i/5|0)*36;g.push(sv("rect",{x,y,width:36,height:36,fill:"#fff",stroke:INK,"stroke-width":2}));if(i<p[0])dot(x+18,y+18,BLUE)}label="ten frame with "+p[0]+" dots"}
@@ -147,7 +148,7 @@ function mathQ(it,skill){
   const check=btn("Check it",()=>{
     if(!val)return;
     if(+val===m.a)return end(t);
-    if(t===1){t=2;first=val;const tip=m.trap&&m.trap[+val];val="";draw();nudge(box,tip||"Not yet. Go one small step at a time, then try again.")}
+    if(t===1){t=2;first=val;const tip=m.trap&&m.trap[+val];val="";draw();nudge(box,tip||(m.help?"Not yet. Let this picture help you.":"Not yet. Go one small step at a time, then try again."));if(m.help)box.append(picture(m.help))}
     else end(0);
   });
   const undo=btn("Undo",()=>{val=val.slice(0,-1);draw()},"btn alt small"),clear=btn("Clear all",()=>{val="";draw()},"btn alt small");
