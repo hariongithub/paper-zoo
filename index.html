@@ -197,6 +197,13 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 .lnight{background:#12203f;border-radius:18px;padding:18px;margin-top:12px;min-height:72vh;transition:background 3s}.lnight.dark{background:#060b18}.lmoon{width:110px;margin-left:auto}.lsleepers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}.lsleep{height:min(230px,26vh);padding:8px;touch-action:none;transition:opacity 1s,filter 1s}.lsleep svg{pointer-events:none}.lsleep.zz{opacity:.55;transform:rotate(6deg)}.lampb{display:grid;justify-items:center;height:auto;border-radius:18px;padding:16px}.lampb .lamp{width:110px}.lampb.win span{color:var(--ink)}
 @media (max-width:640px){.lband{grid-template-columns:repeat(2,1fr)}.lnote{height:20vh}.ltab{font-size:22px;padding:8px 18px}}
 @media (prefers-reduced-motion:reduce){.mv,.bop{animation:none!important}}
+/* level switch */
+.grades{display:flex;flex-wrap:wrap;gap:10px}.grades button{min-height:64px;padding:8px 22px;border:2px solid var(--edge);border-bottom-width:5px;border-radius:8px;background:#fff;font:700 20px var(--display)}
+.grades button[aria-pressed=true]{background:#fff3cf;border-color:var(--ink)}
+@media (max-width:640px){.top{flex-wrap:wrap}.top .bar{flex:1 1 60%}}
+/* learn first */
+.rooms button.shut{color:#c9dbd8;background:rgba(0,0,0,.18)}.rooms button.shut[aria-pressed=true]{background:#dfe7e5;color:var(--ink)}
+.menu.shut{opacity:.45;filter:grayscale(1)}.sign{margin-bottom:18px}
 /* daily time */
 .breakbox{position:fixed;inset:0;z-index:50;overflow:auto;padding:24px;display:grid;place-items:center;background:var(--mat);color:var(--ink)}
 .lockcard{max-width:620px;width:100%;justify-items:center;text-align:center}.lockcard .row{justify-content:center}.lockart{width:170px;height:170px}
@@ -227,7 +234,7 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 </head>
 <body>
 <main id="app"></main>
-<footer>© 2026 Hari. Folded with love. v1.2</footer>
+<footer>© 2026 Hari. Folded with love. v1.3</footer>
 <script>
 "use strict";
 /* =====================================================================
@@ -474,17 +481,26 @@ function learn(skill,b,guess,score){
   S.th[skill]=clamp(S.th[skill]+stepSize(S.n[skill])*(score-p),LO,HI);
   S.n[skill]++;
 }
+/* a child can pick a grade for Reading or Math at any time. 0 = "My level", which adapts freely. */
+const GRADED=["read","math"];
+const gradeOf=t=>{const g=S.gr&&S.gr[t];return GRADED.includes(t)&&[1,2,3,4].includes(g)?g:0};
+const gradeName=t=>gradeOf(t)?"Grade "+gradeOf(t):"My level";
+const myGrade=t=>{const k=TRACKS[t].skills.filter(x=>x!=="writing");return Math.floor(k.reduce((a,x)=>a+S.th[x],0)/k.length)};
+/* judged against her level when the session began, so doing well never turns her own grade into "easy" */
+const baseGrade=t=>{const c=S.curs[t];return c&&c.my?c.my:myGrade(t)};
+const easyNow=()=>gradeOf(S.track)>0&&gradeOf(S.track)<baseGrade(S.track);
 /* pick the item nearest her sweet spot, avoid repeats, bring missed ones back */
 function pick(skill,used=[]){
   if(!S.n[skill]&&skill!=="writing"){           // first look at this skill: borrow from the others
     const t=TRACKS[trackOf(skill)].skills.filter(k=>S.n[k]&&k!=="writing");
     if(t.length)S.th[skill]=t.reduce((a,k)=>a+S.th[k],0)/t.length;
   }
-  const target=S.th[skill]-(S.n[skill]<4?.2:.85);
+  const g=gradeOf(trackOf(skill)),aim=S.th[skill]-(S.n[skill]<4?.2:.85);
+  const target=g?clamp(aim,g+.1,g+.85):aim;                 // a picked grade: adapt, but only inside it
   let best=null,bs=1e9;
   for(const it of BANK[skill]){
     if(used.includes(it.id))continue;
-    let s=Math.abs(it.b-target)+Math.random()*.25;
+    let s=Math.abs(it.b-target)+Math.random()*.25+(g&&Math.floor(it.b)!==g?6:0);
     const seen=S.seen[it.id];
     if(seen){const gap=S.sess-seen.s; s+=it.fresh?(seen.ok?Math.max(0,.45-gap*.15):gap>=1?-.3:.6)   // math and star hunts are new every time
         :seen.ok?Math.max(0,2.4-gap*.12):(gap>=1?-.3:3);}
@@ -505,7 +521,7 @@ function load(id){try{const o=JSON.parse(localStorage.getItem(keyOf(id)));if(val
 let PL=(()=>{try{const o=JSON.parse(localStorage.getItem(PKEY));if(o&&Array.isArray(o.list))return{list:o.list.filter(id=>load(id)),cur:null}}catch(e){}
   const old=load(1);return{list:old&&old.name?[1]:[],cur:null}})();
 const savePlayers=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PL))}catch(e){}};
-function usePlayer(id){S=load(id)||fresh();PL.cur=id;savePlayers()}
+function usePlayer(id){S=load(id)||fresh();PL.cur=id;S.room="learn";savePlayers()}
 let S=fresh();
 if(PL.list.length===1)usePlayer(PL.list[0]);
 /* fill in anything an older save doesn't have, so progress carries over */
@@ -584,8 +600,10 @@ function home(){
       tile("Short shlokas","For mornings, study, and thanks",el("div",{class:"lcount"},lampSvg(true),lampSvg(true)),lit(SHLOKAS)?lit(SHLOKAS)+" of "+SHLOKAS.length+" lamps lit →":"Start →",()=>shlokaMenu("S"))]]}:{})};
   const rm=ROOMS[S.room]?S.room:"learn";
   show(el("div",{class:"row",style:"justify-content:space-between;margin:16px 0 20px;color:#fff"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),btn(PL.list.length>1?"Switch player":"Add a player",()=>PL.list.length>1?players():gate(welcome),"btn alt small")),
-    el("div",{class:"rooms",role:"group","aria-label":"Rooms"},Object.entries(ROOMS).map(([k,[l]])=>{const b=btn(l,()=>{S.room=k;save();home()},"");b.setAttribute("aria-pressed",k===rm);return b})),
-    el("nav",{class:"menu","aria-label":ROOMS[rm][0]},ROOMS[rm][1]()),
+    el("div",{class:"rooms",role:"group","aria-label":"Rooms"},Object.entries(ROOMS).map(([k,[l]])=>{const b=btn((roomLocked(k)?"🔒 ":"")+l,()=>{S.room=k;save();home()},roomLocked(k)?"shut":"");b.setAttribute("aria-pressed",k===rm);return b})),
+    roomLocked(rm)?roomSign(rm,ROOMS[rm][0]):null,
+    el("nav",{class:"menu"+(roomLocked(rm)?" shut":""),"aria-label":ROOMS[rm][0],inert:roomLocked(rm)},ROOMS[rm][1]()),
+    rm==="learn"?el("div",{class:"row mat-text",style:"margin-top:16px"},el("span",{},GRADED.map(t=>TRACKS[t].name+": "+gradeName(t)).join("   ·   ")),btn("Change level",()=>levelPage(),"btn alt small")):null,
     S.zoo.length?el("section",{class:"stack",style:"margin-top:32px"},el("h2",{class:"mat-text"},"My paper zoo"),
       el("div",{class:"shelf"},S.zoo.map(z=>btn([zooPic(z),ANIMALS[z.a].n],()=>say(ANIMALS[z.a].f),"")).reverse())):null,
     el("div",{class:"row",style:"margin-top:28px;justify-content:space-between"},S.journal.length?btn("My writing",journal,"btn alt small"):el("span"),btn("For grown-ups",()=>gate(),"quit")));
@@ -609,7 +627,7 @@ function welcome(){
   show(el("div",{class:"home"},
     el("div",{class:"card stack"},el("h1",{},PL.list.length?"New player":"Paper Zoo"),el("p",{},"Read, do math, play, and make things. Learning folds mystery animals. Every step adds a fold, even when it's tricky."),inp,el("p",{},"Pick a level"),seg,msg,
       el("div",{class:"row"},btn("Let's go",go),PL.list.length?btn("Back",players,"btn alt"):btn("Bring a player here",bringPlayer,"btn alt small")),
-      el("p",{class:"soft",style:"font-size:16px"},"Grown-ups: names, answers, and writing stay on this device. Playtime starts at 30 minutes a day. You can change it in For grown-ups.")),
+      el("p",{class:"soft",style:"font-size:16px"},"Grown-ups: names, answers, and writing stay on this device. Playtime starts at 30 minutes a day, and learning comes before games. You can change both in For grown-ups.")),
     el("div",{class:"hero"},animal(PL.list.length%ANIMALS.length,PL.list.length%PAPERS.length))));
 }
 /* who's playing? shown when the app opens and there is more than one child */
@@ -651,6 +669,22 @@ function lookBack(){
   };
   draw();
 }
+/* choose a level. Opened from a question, it goes back to the same question unless the level changed. */
+function levelPage(only){
+  const keep=[...app.childNodes],y=scrollY,was=only&&gradeOf(only),note=el("p",{class:"soft","aria-live":"polite"},"");
+  if(canTalk)speechSynthesis.cancel();
+  const row=t=>{const box=el("div",{class:"grades",role:"group","aria-label":TRACKS[t].name+" level"});
+    const paint=()=>{box.replaceChildren(...[0,1,2,3,4].map(g=>{const b=btn(g?"Grade "+g:"My level",()=>{S.gr={...S.gr,[t]:g};save();paint();
+        note.textContent=!g?"My level gets harder or easier as you go.":g<baseGrade(t)?"Easy practice is fine! "+(shutRooms().length?"To open the other rooms, use My level or higher.":""):g>baseGrade(t)?"Ooh, a challenge! It's okay to miss some.":"Good pick."},"");
+      b.setAttribute("aria-pressed",g===gradeOf(t));return b}))};paint();
+    return el("div",{class:"stack",style:"gap:8px"},el("h3",{},TRACKS[t].name),box)};
+  show(el("div",{class:"card stack",style:"max-width:760px;margin:40px auto"},el("h2",{},"Pick your level"),...(only?[only]:GRADED).map(row),note,
+    el("div",{},btn(only?"Keep going":"Done",()=>{
+      if(!only)return home();
+      if(gradeOf(only)===was){app.replaceChildren(...keep);scrollTo(0,y);return}
+      const c=S.curs[only];if(PLAN()[c.i]==="read0")c.pid=null;           // not started yet, so pick a new story
+      save();step()}))));
+}
 /* frame around every question */
 function frame(main,mode="",side){
   const c=S.curs[S.track];
@@ -658,6 +692,7 @@ function frame(main,mode="",side){
       el("div",{class:"mini"},animal(c.a,c.c,c.i,c.i-1)),
       el("div",{class:"bar",role:"img","aria-label":c.i+" of 10 folds done"},PLAN().map((_,i)=>el("i",{class:i<c.i?"on":""}))),
       c.hist&&c.hist.length?btn("← Look back",lookBack,"quit"):null,
+      GRADED.includes(S.track)?btn(gradeName(S.track)+" ▾",()=>levelPage(S.track),"quit"):null,
       btn("Menu",()=>{save();home()},"quit")),
     el("div",{class:"stage "+mode},
       mode==="wide"?null:el("div",{class:"side"},side||[animal(c.a,c.c,c.i,c.i-1),el("p",{},c.i<3?"What could it be?":c.i<8?"Any guesses yet?":"Almost there!")]),
@@ -666,6 +701,7 @@ function frame(main,mode="",side){
 function step(){
   const c=S.curs[S.track];
   if(S.track==="lessons")return lessonStep();
+  if(!c.my&&GRADED.includes(S.track)){c.my=myGrade(S.track);save()}
   if(c.i>=PLAN().length)return finish();
   let what=PLAN()[c.i];
   if(what==="tactics"&&Math.max(S.th.mate,S.th.capture)<2.7)what="capture";      // not ready to plan ahead yet
@@ -683,6 +719,7 @@ function record(it,skill,tries,guess,label,info){
   if(tries===1)S.curs[S.track].first++;
   if(tries===2)S.curs[S.track].tries++;
   if(tries!==1){S.miss.unshift({k:skill,l:label,d:Date.now(),fixed:tries===2});S.miss.length=Math.min(S.miss.length,120)}
+  if(easyNow())S.curs[S.track].easy=(S.curs[S.track].easy||0)+1;
   S.curs[S.track].i++;save();
 }
 const YAY1=["Yes! You worked that out.","That's it. Careful thinking!","Yes! You spotted it.","Right! Nice thinking."];
@@ -857,13 +894,13 @@ function drawInk(cv,strokes,w,h,ow,oh){
 }
 /* ---- end of session ---- */
 function finish(){
-  const c=S.curs[S.track],A=ANIMALS[c.a];
-  S.zoo.push({a:c.a,c:c.c,d:Date.now()});S.sess++;S.log.push({t:S.track,d:Date.now(),f:c.first,m:c.m,les:c.les,th:Object.fromEntries(TRACKS[S.track].skills.map(k=>[k,+S.th[k].toFixed(2)]))});if(S.log.length>300)S.log.shift();S.curs[S.track]=null;save();
+  const c=S.curs[S.track],A=ANIMALS[c.a],wasShut=shutRooms();
+  S.zoo.push({a:c.a,c:c.c,d:Date.now()});S.sess++;S.log.push({t:S.track,e:c.easy>3?1:undefined,d:Date.now(),f:c.first,m:c.m,les:c.les,th:Object.fromEntries(TRACKS[S.track].skills.map(k=>[k,+S.th[k].toFixed(2)]))});if(S.log.length>300)S.log.shift();S.curs[S.track]=null;save();
   const note=c.tries?"You went back and fixed "+c.tries+(c.tries===1?" tricky one":" tricky ones")+". That takes guts.":c.first>=(c.m?c.m-1:8)?"You were so careful today.":"You stuck with it to the very last fold.";
   show(el("div",{class:"home"},
     el("div",{class:"hero"},animal(c.a,c.c,10,9)),
     el("div",{class:"card stack"},el("h1",{},"It's a "+A.n.toLowerCase()+"!"),el("p",{},note),
-      el("p",{class:"q"},A.f),el("div",{},hear("Hear it",A.f)),handsOn(),el("div",{},btn("Put it in my zoo",home)))));
+      el("p",{class:"q"},A.f),el("div",{},hear("Hear it",A.f)),wasShut.length&&!shutRooms().length?el("p",{class:"fb ok"},"🔓 You opened "+wasShut.map(k=>ROOMN[k]).join(" and ")+" for the rest of today!"):null,wasShut.length&&c.easy>3?el("p",{class:"fb"},"Nice practice! To open "+wasShut.map(k=>ROOMN[k]).join(" and ")+", fold one at My level or higher."):null,handsOn(),el("div",{},btn("Put it in my zoo",home)))));
 }
 /* one thing to do away from the screen */
 function handsOn(){const t=any(HANDS[S.track]);return el("div",{class:"fb ok stack",style:"gap:6px"},el("h3",{},"✋ Now try it for real"),el("p",{},t),el("div",{},hear("Hear it",t)))}
@@ -915,10 +952,10 @@ function parent(tr=S.track){
   let sure=false;
   const remove=btn("Remove "+S.name,()=>{if(!sure){sure=true;remove.textContent="Tap again to remove "+S.name;return}
     try{localStorage.removeItem(keyOf(PL.cur))}catch(e){}delete TM[PL.cur];saveTime();PL.list=PL.list.filter(x=>x!==PL.cur);PL.cur=null;S=fresh();savePlayers();home()},"btn alt small");
-  const reset=btn("Erase "+S.name+"'s progress",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase it all";return}const n=S.name,lim=S.limit;S=newSave(+start.value);S.name=n;S.limit=lim;save();parent()},"btn alt small");
+  const reset=btn("Erase "+S.name+"'s progress",()=>{if(!armed){armed=true;reset.textContent="Tap again to erase it all";return}const n=S.name,lim=S.limit,lf=S.learn;S=newSave(+start.value);S.name=n;S.limit=lim;S.learn=lf;save();parent()},"btn alt small");
   show(el("div",{class:"top"},el("h2",{style:"flex:1"},S.name+"'s progress"),btn("Back",home,"quit")),
-  el("div",{class:"stack parent"},timeSettings(tr),...(S.little?littleReport():[tabs,
-    el("section",{class:"card"},el("h3",{},"Current levels"),
+  el("div",{class:"stack parent"},timeSettings(tr),S.little?null:learnSettings(tr),...(S.little?littleReport():[tabs,
+    el("section",{class:"card"},el("h3",{},"Current levels"),gradeOf(tr)?el("p",{class:"fb"},S.name+" picked Grade "+gradeOf(tr)+" for "+T.name+". The levels below still track what your child can do."):null,
       ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),el("div",{class:"track"},el("i",{style:"width:"+Math.round((S.th[k]-LO)/(HI-LO)*100)+"%"})),el("span",{},S.n[k]<(k==="writing"?1:4)?"still measuring":tr==="chess"||tr==="lessons"?chessBand(S.th[k]):band(S.th[k])))),
       log.length?el("p",{},el("b",{},"Right on the first try, latest sessions: "),log.slice(-6).map(l=>l.f+"/"+(l.m||(tr==="read"?9:10))).join("  →  ")):null,
       el("p",{class:"soft"},T.name+" sessions finished: "+log.length+". These levels are rough estimates from this app's own questions. They are not a school test score. Give it three sessions before you trust them. "+(tr==="read"?"Writing moves mostly on your ratings below.":"")),
@@ -939,7 +976,7 @@ function parent(tr=S.track){
       el("p",{},"Progress lives only on this device. Save a file now and then as a backup, or to play on another device."),
       el("div",{},btn("Move to another device",movePage,"btn alt small")),
       el("div",{class:"row"},"Start at",start,reset,remove)),
-    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.2"))));
+    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.3"))));
 }
 if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSynthesis.cancel())}
 </script>
@@ -954,7 +991,7 @@ if(canTalk){speechSynthesis.getVoices();addEventListener("pagehide",()=>speechSy
 <script src="play.js?v=1"></script>
 <script src="make.js?v=1"></script>
 <script src="little-play.js?v=1"></script>
-<script src="timer.js?v=1"></script>
+<script src="timer.js?v=2"></script>
 <script>home();</script>
 </body>
 </html>

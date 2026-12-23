@@ -11,7 +11,7 @@ Every step folds one piece of a mystery origami animal.
 - `chess.js`: chess rules, board, and puzzles (each checked with Stockfish)
 - `little.js`: Little Kid mode for ages 3-4 (spoken games, no reading)
 
-- `timer.js`: daily time limit, break screen, and the grown-up check
+- `timer.js`: daily time limit, break screen, Learn first, and the grown-up check
 - `little-play.js`: open-ended play and more Find games for little ones
 - `shlokas.js`, `shloka-data.js`: Hanuman Chalisa and short shlokas (off until a grown-up turns them on)
 - `move.js`: family voice recordings and moving a player to another device

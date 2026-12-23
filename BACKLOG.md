@@ -3,6 +3,9 @@
 ## Shipped in v1
 Rooms (Learn, Play, Make, Shlokas), Shlokas with family recordings, Move to another device, Kitchen, Crafts, Dress-up, Memory match, Fox and owl, Patterns, Pawn race.
 
+## Shipped in v1.3
+Learn first: Play and Make open after one Learn session a day, or when a grown-up opens them. Children can switch grade for Reading and Math at any time.
+
 ## Shipped in v1.2
 Daily screen time for each child (30 minutes by default), a break screen, and an optional grown-up PIN.
 
