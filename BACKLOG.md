@@ -3,6 +3,9 @@
 ## Shipped in v1
 Rooms (Learn, Play, Make, Shlokas), Shlokas with family recordings, Move to another device, Kitchen, Crafts, Dress-up, Memory match, Fox and owl, Patterns, Pawn race.
 
+## Shipped in v1.5
+My look: 5 icon styles and 6 background colors for each child. Progress bars on the cards, and a Today strip with the days learned this week.
+
 ## Shipped in v1.4
 A natural recorded voice for every fixed line. Math with changing numbers still uses the device voice.
 

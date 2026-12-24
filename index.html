@@ -201,6 +201,22 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 .grades{display:flex;flex-wrap:wrap;gap:10px}.grades button{min-height:64px;padding:8px 22px;border:2px solid var(--edge);border-bottom-width:5px;border-radius:8px;background:#fff;font:700 20px var(--display)}
 .grades button[aria-pressed=true]{background:#fff3cf;border-color:var(--ink)}
 @media (max-width:640px){.top{flex-wrap:wrap}.top .bar{flex:1 1 60%}}
+/* my look */
+.menu .art{border-radius:6px}.menu .art.i-sticker,.menu .art.i-squish{background:color-mix(in srgb,var(--c) 45%,#fff);padding:6px}
+.stk{paint-order:stroke;stroke:#fff;stroke-width:9;stroke-linejoin:round;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.art.i-chalk{background:#26302c!important}.art.i-neon{background:#14102b!important}
+.art.i-chalk svg *,.art.i-neon svg *{fill:none!important;stroke:#f3f1e4!important;stroke-width:2.4!important;opacity:1}
+.art.i-chalk svg *{stroke-dasharray:14 1.5}.art.i-neon svg *{stroke:var(--c)!important}.art.i-neon svg{filter:drop-shadow(0 0 5px var(--c))}
+.art.i-chalk svg text,.art.i-neon svg text{fill:#f3f1e4!important;stroke:none!important}
+.pbar{display:block;height:14px;border-radius:7px;background:#e2e9e7;overflow:hidden;flex:1;min-width:60px}.pbar i{display:block;height:100%;border-radius:7px;background:#e0a100}.pbar.full i{background:var(--good)}
+.prow{display:flex;align-items:center;gap:12px}.prow small{font-size:16px;color:var(--soft);white-space:nowrap}
+.today{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;background:rgba(0,0,0,.2);color:#fff;border-radius:8px;padding:14px 18px;margin-bottom:18px}.tbar{flex:1 1 300px;display:grid;gap:8px}.today .pbar{background:rgba(255,255,255,.25)}.today .pbar i{background:var(--sun)}
+.week{display:flex;gap:7px}.week span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:rgba(255,255,255,.16)}.week .on{background:var(--sun);color:var(--ink)}.week .now{outline:3px solid #fff;outline-offset:1px}
+.looks{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.looks button,.mats button{border:3px solid var(--edge);border-radius:10px;background:#fff;padding:10px;font-size:19px}.looks button[aria-pressed=true],.mats button[aria-pressed=true]{border-color:var(--red);background:#fff3cf}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.demo .art{height:84px;border-radius:6px;background:var(--mat);padding:6px}.demo .art svg{width:100%;height:100%}.demo .i-sticker,.demo .i-squish{background:color-mix(in srgb,var(--c) 45%,#fff)}
+.mats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.mats i{display:block;height:54px;border-radius:6px;margin-bottom:8px}
+@media (max-width:900px){.looks,.mats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.looks{grid-template-columns:1fr 1fr}.menu .prow{grid-column:2}}
 /* learn first */
 .rooms button.shut{color:#c9dbd8;background:rgba(0,0,0,.18)}.rooms button.shut[aria-pressed=true]{background:#dfe7e5;color:var(--ink)}
 .menu.shut{opacity:.45;filter:grayscale(1)}.sign{margin-bottom:18px}
@@ -225,7 +241,7 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
   .home{grid-template-columns:1fr;min-height:0;gap:20px}.home .hero{max-width:300px}
 }
 @media (max-width:640px){
-  .menu,.lessons,.verses{grid-template-columns:1fr}.memgrid{grid-template-columns:repeat(3,1fr)}.menu button{grid-template-columns:96px 1fr;column-gap:16px}.menu .art{height:96px;grid-row:1/4}
+  .menu,.lessons,.verses{grid-template-columns:1fr}.memgrid{grid-template-columns:repeat(3,1fr)}.menu button{grid-template-columns:96px 1fr;column-gap:16px}.menu .art{height:96px;grid-row:1/6}
 }
 @media (max-width:520px){
   #app{padding:14px}.card{padding:18px}h1{font-size:38px}.lv{grid-template-columns:110px 1fr}.lv span:last-child{grid-column:2}
@@ -234,7 +250,7 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 </head>
 <body>
 <main id="app"></main>
-<footer>© 2026 Hari. Folded with love. v1.4</footer>
+<footer>© 2026 Hari. Folded with love. v1.5</footer>
 <script src="voice-list.js?v=1"></script>
 <script>
 "use strict";
@@ -612,12 +628,13 @@ function animal(a,c,upto=10,fresh=-1){
    ===================================================================== */
 function home(){
   hush();
+  applyLook();
   if(PL.cur==null)return players();
   if(S.little)return littleHome();
-  const tile=(name,line,art,go,fn)=>el("button",{type:"button",onclick:fn},el("div",{class:"art"},art),el("h2",{},name),el("p",{},line),el("span",{class:"go"},go));
+  const tile=(name,line,art,go,fn)=>{const p=cardProgress(name);return el("button",{type:"button",onclick:fn},cardArt(name,art),el("h2",{},name),el("p",{},line),p?el("span",{class:"prow"},pbar(p[0],p[1],name+" progress"),el("small",{},p[0]+" of "+p[1]+" "+p[2])):null,el("span",{class:"go"},go))};
   const card=t=>{const c=S.curs[t],T=TRACKS[t],on=c&&c.i>0;
     return tile(T.name,T.line,on?animal(c.a,c.c,c.i):t==="math"?picture(["clock",3,0]):t==="lessons"?picture(["plates",3,2]):t==="chess"?sv("svg",{viewBox:"0 0 300 100","aria-hidden":"true"},piece("R",10,0),piece("N",100,0),piece("Q",190,0)):animal(0,0,8),
-      on?c.i+" of 10 folds. Keep going →":t==="lessons"?"Next: "+nextLesson().name+" →":"New mystery animal →",()=>{S.track=t;save();t==="lessons"?lessonMenu():startSession()})};
+      on?"Keep going →":t==="lessons"?"Next: "+nextLesson().name+" →":"New mystery animal →",()=>{S.track=t;save();t==="lessons"?lessonMenu():startSession()})};
   const pics=(...k)=>{const s=sv("svg",{viewBox:"0 0 "+k.length*100+" 100","aria-hidden":"true"});k.forEach((h,i)=>{const g=sv("g",{transform:"translate("+i*100+" 0)"});g.innerHTML=h;s.append(g)});return s};
   const col=(k,c)=>'<g fill="'+c+'" stroke="#15302e" stroke-width="3">'+SHAPES3[k]+"</g>";
   const lit=(l)=>l.filter(v=>lampOn(v.id)).length;
@@ -629,10 +646,11 @@ function home(){
     make:["Make",()=>[tile("Kitchen","No-heat recipes to cook with a grown-up",pics('<g stroke="#15302e" stroke-width="3"><path d="M14 46H86L76 90H24Z" fill="#fff"/><circle cx="34" cy="38" r="13" fill="#e02d2d"/><circle cx="58" cy="34" r="14" fill="#ff8a1c"/><circle cx="74" cy="42" r="10" fill="#2e9e44"/></g>'),"Pick a recipe →",()=>makeMenu(RECIPES,"Recipes","Always cook with a grown-up.")),
       tile("Crafts","Yarn, paper, paint, and toy cars",pics(STICKERS.yarn,STICKERS.flower),"Pick a craft →",()=>makeMenu(CRAFTS,"Crafts","Pick something to make with your hands.")),
       tile("Dress-up","Give your animals a new look",S.zoo.length?zooPic(S.zoo[S.zoo.length-1]):pics(STICKERS.crown,STICKERS.glasses),"Dress up →",dressMenu)]],
-    ...(S.sh&&S.sh.on?{shlokas:["Shlokas",()=>[tile("Hanuman Chalisa","One verse at a time",lampSvg(true),lit(CHALISA)?lit(CHALISA)+" of "+CHALISA.length+" lamps lit →":"Start →",()=>shlokaMenu("C")),
-      tile("Short shlokas","For mornings, study, and thanks",el("div",{class:"lcount"},lampSvg(true),lampSvg(true)),lit(SHLOKAS)?lit(SHLOKAS)+" of "+SHLOKAS.length+" lamps lit →":"Start →",()=>shlokaMenu("S"))]]}:{})};
+    ...(S.sh&&S.sh.on?{shlokas:["Shlokas",()=>[tile("Hanuman Chalisa","One verse at a time",lampSvg(true),lit(CHALISA)?"Keep going →":"Start →",()=>shlokaMenu("C")),
+      tile("Short shlokas","For mornings, study, and thanks",el("div",{class:"lcount"},lampSvg(true),lampSvg(true)),lit(SHLOKAS)?"Keep going →":"Start →",()=>shlokaMenu("S"))]]}:{})};
   const rm=ROOMS[S.room]?S.room:"learn";
-  show(el("div",{class:"row",style:"justify-content:space-between;margin:16px 0 20px;color:#fff"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),btn(PL.list.length>1?"Switch player":"Add a player",()=>PL.list.length>1?players():gate(welcome),"btn alt small")),
+  show(el("div",{class:"row",style:"justify-content:space-between;margin:16px 0 20px;color:#fff"},el("h1",{style:"overflow-wrap:anywhere"},"Hi, "+S.name+"!"),el("div",{class:"row"},btn("🎨 My look",lookPage,"btn alt small"),btn(PL.list.length>1?"Switch player":"Add a player",()=>PL.list.length>1?players():gate(welcome),"btn alt small"))),
+    todayStrip(),
     el("div",{class:"rooms",role:"group","aria-label":"Rooms"},Object.entries(ROOMS).map(([k,[l]])=>{const b=btn((roomLocked(k)?"🔒 ":"")+l,()=>{S.room=k;save();home()},roomLocked(k)?"shut":"");b.setAttribute("aria-pressed",k===rm);return b})),
     roomLocked(rm)?roomSign(rm,ROOMS[rm][0]):null,
     el("nav",{class:"menu"+(roomLocked(rm)?" shut":""),"aria-label":ROOMS[rm][0],inert:roomLocked(rm)},ROOMS[rm][1]()),
@@ -665,6 +683,7 @@ function welcome(){
 }
 /* who's playing? shown when the app opens and there is more than one child */
 function players(){
+  PL.cur=null;applyLook();
   hush();
   if(!PL.list.length)return welcome();
   show(el("div",{class:"stack mat-text",style:"margin:24px 0"},el("h1",{},"Who's playing?")),
@@ -1010,7 +1029,7 @@ function parent(tr=S.track){
       el("p",{},"Progress lives only on this device. Save a file now and then as a backup, or to play on another device."),
       el("div",{},btn("Move to another device",movePage,"btn alt small")),
       el("div",{class:"row"},"Start at",start,reset,remove)),
-    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.4"))));
+    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.5"))));
 }
 if(canDevice)speechSynthesis.getVoices();
 addEventListener("pagehide",()=>hush());
@@ -1027,6 +1046,7 @@ addEventListener("pagehide",()=>hush());
 <script src="make.js?v=1"></script>
 <script src="little-play.js?v=2"></script>
 <script src="timer.js?v=3"></script>
+<script src="look.js?v=1"></script>
 <script>home();</script>
 </body>
 </html>

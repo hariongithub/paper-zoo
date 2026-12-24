@@ -17,6 +17,7 @@ Every step folds one piece of a mystery origami animal.
 - `move.js`: family voice recordings and moving a player to another device
 - `play.js`: memory match, fox and owl, patterns, pawn race
 - `make.js`: recipes, crafts, and dress-up
+- `look.js`: My look (icon styles and background colors), progress bars, and the Today strip
 
 - `voice/`, `voice-list.js`: recorded lines, one clip per sentence
 - `tools/`: how the clips are made (`voice_lines.js` lists every fixed line, `make_voice.py` records them)
