@@ -24,6 +24,19 @@ Little Kid mode: 9 Play activities (paint, bubbles, band, feeding, peekaboo, col
 3. Reading is thinnest at Grades 1 and 4.
 4. Shared voice clips for everyone, in `audio/`, if the family agrees to make them public.
 
+## Ideas for going public
+First, the test: 10 families, four weeks, one weekly drop. Go further only if at least 4 still use it in week four without a reminder.
+1. Weekly drop: two stories, one craft, and one puzzle every Sunday.
+2. Weekly note for parents: what improved, and one thing to try at home.
+3. Family as the content: grandparents record stories and shlokas, and a child's own stories become reading for siblings.
+4. Three short lesson videos that play inside the app, with clips aimed at parents.
+5. Price: free until families stay, then try a yearly plan ($30-40).
+6. Before any accounts or payments: get advice on children's privacy rules (COPPA).
+
+## Parked: YouTube channel for kids
+Why: low ad rates on kids' videos (about $0.43 per 1,000 views in one network's 2025 data), no cards or end screens to bring viewers back, and mass-produced AI videos can't be monetized.
+Look again if: the audience is parents or teachers rather than kids, or the in-app lesson videos get watched to the end.
+
 ## Decided against for now
 - Logins and cloud accounts, because of children's privacy rules and upkeep. Revisit at 20+ families or if it becomes paid.
 - Real brand or band characters. Everything is original.
