@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   LESSONS: multiplication and division
+   LESSONS: multiplication and division (fractions are in fractions.js)
    Each lesson has 10 steps, so finishing one folds one animal:
      3 "watch" slides, 2 hands-on builds, 5 questions.
    Real things first, then pictures, then numbers.
@@ -9,7 +9,9 @@
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const adds=(n,times)=>Array(times).fill(n).join(" + ");
 const counts=(s,n)=>range(1,n).map(i=>i*s).join(", ");
-const sayMath=t=>t.replace(/−/g," minus ").replace(/×/g," times ").replace(/÷/g," divided by ").replace(/\+/g," plus ").replace(/=/g," equals ");
+/* fractions are read as words: 3/4 is "three fourths" */
+const sayFrac=t=>t.replace(/\b(\d+)\/(\d+)\b/g,(m,k,n)=>DEN[n]&&NUMS[k]?fw(+k,+n):m);
+const sayMath=t=>sayFrac(t).replace(/−/g," minus ").replace(/×/g," times ").replace(/÷/g," divided by ").replace(/\+/g," plus ").replace(/=/g," equals ");
 
 /* ---------- pictures (used by picture() in math.js) ---------- */
 const LPIC={
@@ -128,7 +130,7 @@ function lessonMenu(){
         el("em",{},on?c.i+" of 10 folds. Keep going →":!now&&l===nx?"Start here →":r?"Best: "+r.best+" of "+r.m:"")))};
   const part=(t,ls)=>[el("h2",{class:"mat-text"},t),el("div",{class:"lessons"},ls.map(l=>tile(l,LESSONS.indexOf(l)+1)))];
   show(el("div",{class:"top"},el("h1",{style:"flex:1"},"Lessons"),btn("Menu",home,"quit")),
-    el("div",{class:"stack"},...part("Multiplication ×",LESSONS.filter(l=>l.skill==="times"&&!l.workout)),...part("Division ÷",LESSONS.filter(l=>l.skill==="divide")),...part("Practice",LESSONS.filter(l=>l.workout))));
+    el("div",{class:"stack"},...part("Multiplication ×",LESSONS.filter(l=>l.skill==="times"&&!l.workout)),...part("Division ÷",LESSONS.filter(l=>l.skill==="divide")),...part("Fractions",LESSONS.filter(l=>l.skill==="fractions")),...part("Practice",LESSONS.filter(l=>l.workout))));
 }
 function startLesson(id){
   let c=S.curs.lessons;

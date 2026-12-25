@@ -8,6 +8,7 @@ Every step folds one piece of a mystery origami animal.
 - `more.js`: more stories and questions, tagged with Texas Grade 2 (TEKS) skill codes, plus hands-on ideas
 - `math.js`: math problem makers
 - `lessons.js`: step-by-step multiplication and division lessons, and a fact workout
+- `fractions.js`: fraction questions for Grades 1 to 4, and 4 fraction lessons
 - `chess.js`: chess rules, board, and puzzles (each checked with Stockfish)
 - `little.js`: Little Kid mode for ages 3-4 (spoken games, no reading)
 

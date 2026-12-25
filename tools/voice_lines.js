@@ -27,6 +27,10 @@
  // make
  for(const r of allMakes){r.steps.forEach(s=>{const h=s[0]==='!';A((h?'Do this one with a grown-up. ':'')+s.replace(/^!/,''))});r.q.forEach(q=>A(q[0]))}
  // lessons
+ for(const n of[4,8])for(let k=2;k<n;k++)A(`Color ${fw(k,n)} of the ${n===4?'circle':'bar'}. Tap the parts. You colored ${fw(k,n)}. The ${n===4?'circle':'bar'} has ${n} equal parts, and ${k} are colored.`);
+ for(const n of[4,8])A(`Fold the paper until it has ${n} equal parts. Watch the size of one part. Now there are ${n} equal parts. Each part is ${fw(1,n)}. More folds, more parts, and smaller parts!`);A('2 halves','4 fourths');
+ A("1/6");for(let k=2;k<6;k++)A(`${k}/6`,`Start at 0. Hop to ${k}/6.`,`${k} hops of 1/6 lands on ${k}/6.`);
+ for(const[a,b,c]of EQ)A(`The top bar shows ${a}/${b}. Color the bottom bar to match it.`,`${a}/${b} = ${a*c/b}/${c}. Same amount, new name!`);
  LESSONS.forEach(L=>{(L.watch||[]).forEach(w=>A(sayMath(w[0])));for(let i=0;i<9000;i++){S.curs.lessons=null;const m=L.ask(i%10);A(mathSpoken(m.q),sayMath(m.why))}});
  const B=[];const nn=(a,b)=>range(a,b);
  for(const g of nn(3,4))for(const e of nn(2,4))B.push(`${g} groups of ${e}. ${adds(e,g)} = ${g*e}. So ${g} × ${e} = ${g*e}.`,`Make ${g} × ${e}. Tap the plates to put ${e} cookies on each one.`);

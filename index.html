@@ -203,6 +203,7 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 .grades{display:flex;flex-wrap:wrap;gap:10px}.grades button{min-height:64px;padding:8px 22px;border:2px solid var(--edge);border-bottom-width:5px;border-radius:8px;background:#fff;font:700 20px var(--display)}
 .grades button[aria-pressed=true]{background:#fff3cf;border-color:var(--ink)}
 @media (max-width:640px){.top{flex-wrap:wrap}.top .bar{flex:1 1 60%}}
+svg.pic [role=button]{outline:none}svg.pic [role=button]:focus-visible{stroke:var(--red);stroke-width:6}
 /* my look */
 .menu .art{border-radius:6px}.menu .art.i-sticker,.menu .art.i-squish{background:color-mix(in srgb,var(--c) 45%,#fff);padding:6px}
 .stk{paint-order:stroke;stroke:#fff;stroke-width:9;stroke-linejoin:round;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
@@ -252,8 +253,8 @@ footer{text-align:center;color:#fff;font-size:15px;padding:12px 20px 24px}
 </head>
 <body>
 <main id="app"></main>
-<footer>© 2026 Hari. Folded with love. v1.6</footer>
-<script src="voice-list.js?v=2"></script>
+<footer>© 2026 Hari. Folded with love. v1.7</footer>
+<script src="voice-list.js?v=3"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -464,14 +465,14 @@ const PAPERS = [
 const TRACKS={
   read:{name:"Reading",line:"Words, stories, and writing",skills:["words","spelling","sentences","reading","writing"],
     plan:["words","spelling","sentences","words","spelling","sentences","read0","read1","read2","writing"]},
-  math:{name:"Math",line:"Numbers, stories, clocks, and shapes",skills:["add","place","story","measure","shapes"],
-    plan:["add","place","story","measure","shapes","add","place","story","measure","shapes"]},
-  lessons:{name:"Lessons",line:"Learn × and ÷ step by step",skills:["times","divide"],plan:Array(10).fill("lesson")},
+  math:{name:"Math",line:"Numbers, stories, clocks, and fractions",skills:["add","place","story","measure","fractions","shapes"],
+    plan:["add","place","story","measure","fractions","add","place","story","shapes","fractions"]},
+  lessons:{name:"Lessons",line:"Learn ×, ÷, and fractions step by step",skills:["times","divide","fractions"],plan:Array(10).fill("lesson")},
   chess:{name:"Chess",line:"Star hunts, free pieces, and checkmates",skills:["moves","capture","mate","tactics"],
     plan:["moves","capture","mate","moves","capture","mate","tactics","capture","mate","tactics"]}
 };
 const SKILLS={words:"Words",spelling:"Spelling",sentences:"Sentences",reading:"Reading",writing:"Writing",
-  add:"Add & take away",place:"Numbers",story:"Word problems",measure:"Time, money, measuring",shapes:"Shapes, groups, fractions",
+  add:"Add & take away",place:"Numbers",story:"Word problems",measure:"Time, money, measuring",fractions:"Fractions",shapes:"Shapes and groups",
   times:"Multiplication",divide:"Division",
   moves:"How pieces move",capture:"Free pieces",mate:"Check & checkmate",tactics:"Planning ahead"};
 const KEY="paperzoo.v1", START=2.3, CHESS_START=1.5, LO=1, HI=4.9;
@@ -981,7 +982,8 @@ add:"Play make-ten: you say a number, your child says its partner. Then try it w
 place:"Ask your child to read numbers on signs and prices. Which digit is worth the most?",
 story:"Act out a story problem with snacks. Then ask, \"What is the question asking?\"",
 measure:"Ask your child for the time at every meal, and count the coins in a jar.",
-shapes:"Cut toast or pizza into equal parts and ask what one piece is called.",
+fractions:"Cut toast or pizza into equal parts. Ask what one piece is called, and how many make the whole.",
+shapes:"Find rows of things, like eggs or windows. Ask how many rows, how many in each, and how many in all.",
 moves:"Put one knight and three coins on a real board. How few moves to collect them all?",
 capture:"In a real game, ask before each move: \"Is anything not guarded? Theirs or yours?\"",
 mate:"Set up a lone king against your queen and king. Let your child try to trap it.",
@@ -995,6 +997,8 @@ function spark(k,log){
   return sv("svg",{viewBox:"0 0 560 44",class:"spark",role:"img","aria-label":SKILLS[k]+" level went from "+p[0]+" to "+p[p.length-1]},
     sv("line",{x1:6,x2:554,y1:38,y2:38,stroke:"#c4d3d0"}),sv("polyline",{points:p.map((v,i)=>x(i)+","+y(v)).join(" "),fill:"none",stroke:"#17605c","stroke-width":3,"stroke-linejoin":"round"}),sv("circle",{cx:x(p.length-1),cy:y(p[p.length-1]),r:5,fill:"#c93a22"}));
 }
+/* sessions from before a skill existed have no number for it */
+const trend=(k,log)=>{const p=log.map(l=>l.th[k]).filter(Number.isFinite);return p.length>1?p[0].toFixed(1)+" → "+p[p.length-1].toFixed(1):"just started"};
 function parent(tr=S.track){
   const T=TRACKS[tr],ks=T.skills,log=S.log.filter(l=>l.t===tr),tested=ks.filter(k=>k!=="writing"&&S.n[k]>=4);
   const low=tested.length>=2?tested.reduce((a,k)=>S.th[k]<S.th[a]?k:a):null,misses=S.miss.filter(m=>ks.includes(m.k));
@@ -1015,7 +1019,7 @@ function parent(tr=S.track){
       el("p",{class:"soft"},T.name+" sessions finished: "+log.length+". These levels are rough estimates from this app's own questions. They are not a school test score. Give it three sessions before you trust them. "+(tr==="read"?"Writing moves mostly on your ratings below.":"")),
       low?el("p",{},el("b",{},"Try this week ("+SKILLS[low].toLowerCase()+"): "),TIPS[low]):null),
     log.length>1?el("section",{class:"card"},el("h3",{},"Progress over time"),el("p",{class:"soft"},"Level after each session, last 20. Higher is harder work. Small dips are normal."),
-      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),spark(k,log),el("span",{},log[0].th[k].toFixed(1)+" → "+log[log.length-1].th[k].toFixed(1))))):null,
+      ks.map(k=>el("div",{class:"lv"},el("b",{},SKILLS[k]),spark(k,log),el("span",{},trend(k,log))))):null,
     ...(tr==="lessons"?lessonReport():[]),
     tr==="read"&&el("section",{class:"card"},el("h3",{},"Writing"),S.journal.length?null:el("p",{class:"soft"},"Nothing yet. Each session ends with a short piece."),
       S.journal.slice(0,12).map(j=>{const r=el("div",{class:"row"});
@@ -1031,16 +1035,17 @@ function parent(tr=S.track){
       el("p",{},"Progress lives only on this device. Save a file now and then as a backup, or to play on another device."),
       el("div",{},btn("Move to another device",movePage,"btn alt small")),
       el("div",{class:"row"},"Start at",start,reset,remove)),
-    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.6"))));
+    el("section",{class:"card"},el("h3",{},"About Paper Zoo"),el("p",{},"Homemade by a dad for his own kids. There are no accounts, ads, or tracking code. Names, answers, writing, and voice clips stay in this browser, so clearing its data erases them. Levels are estimates, not a school score."),el("p",{class:"soft"},"Version 1.7"))));
 }
 if(canDevice)speechSynthesis.getVoices();
 addEventListener("pagehide",()=>hush());
 </script>
-<script src="math.js?v=7"></script>
+<script src="math.js?v=8"></script>
 <script src="chess.js?v=5"></script>
 <script src="little.js?v=6"></script>
 <script src="more.js?v=2"></script>
-<script src="lessons.js?v=3"></script>
+<script src="lessons.js?v=4"></script>
+<script src="fractions.js?v=1"></script>
 <script src="shloka-data.js?v=1"></script>
 <script src="move.js?v=3"></script>
 <script src="shlokas.js?v=2"></script>

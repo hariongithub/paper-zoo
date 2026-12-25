@@ -83,16 +83,11 @@ measure:[
 shapes:[
 [1.1,"name the shape",()=>{const s=[["triangle",3],["square",4],["hexagon",6],["circle",0]],k=rnd(0,3);return{q:"What shape is this?",a:s[k][0],o:s.filter((_,i)=>i!==k).map(x=>x[0]),v:["poly",s[k][1]],why:s[k][1]?`It has ${s[k][1]} sides, so it is a ${s[k][0]}.`:"It is round with no corners. It is a circle."}}],
 [1.4,"count the sides",()=>{const n=[3,4,5,6,8][rnd(0,4)];return{q:"How many sides does this shape have?",a:n,v:["poly",n],why:`Touch each side as you count: ${n}.`}}],
-[1.7,"find one half",()=>({q:"How much of the bar is colored?",a:"one half",o:["one whole","one third","one fourth"],v:["bar",1,2],why:"2 equal parts, so each part is one half."})],
-[2.0,"name the equal part",()=>{const n=[3,4,8][rnd(0,2)],w={3:"one third",4:"one fourth",8:"one eighth"};return{q:"How much of the bar is colored?",a:w[n],o:["one half",...Object.values(w).filter(x=>x!==w[n])],v:["bar",1,n],why:`${n} equal parts. Each part is ${w[n]}.`}}],
 [2.3,"count rows",()=>{const r=rnd(2,4),c=rnd(3,5);return{q:`There are ${r} rows with ${c} dots in each row. How many dots?`,a:r*c,v:["array",r,c],trap:{[r+c]:"Count every row, not just one row and one side."},why:`${Array(r).fill(c).join(" + ")} = ${r*c}.`}}],
 [2.6,"add it again and again",()=>{const g=rnd(3,5),e=[2,5,10][rnd(0,2)];return{q:`Which one means the same as ${Array(g).fill(e).join(" + ")}?`,a:`${g} × ${e}`,o:near(0,1,2,3).map((_,i)=>[`${g} + ${e}`,`${g+1} × ${e}`,`${e} × ${e+g}`][i]),why:`There are ${g} groups of ${e}. That is ${g} × ${e}.`}}],
 [2.9,"times 2, 5, and 10",()=>{const a=[2,5,10][rnd(0,2)],b=rnd(3,9);return{q:`${b} × ${a} = ?`,a:a*b,why:`Count by ${a}s, ${b} times. You land on ${a*b}.`}}],
-[3.2,"name the fraction",()=>{const n=[3,4,6,8][rnd(0,3)],k=rnd(2,n-1),f=(a,b)=>a+"/"+b;return{q:"What fraction is colored?",a:f(k,n),o:[f(n,k),f(1,n),f(k,n+1)],v:["bar",k,n],why:`${n} equal parts and ${k} are colored: ${k}/${n}.`}}],
 [3.4,"times tables",()=>{const a=rnd(3,9),b=rnd(3,9);return{q:`${a} × ${b} = ?`,a:a*b,trap:{[a+b]:"That is plus. This is times."},why:`${a} rows of ${b} is ${a*b}.`}}],
 [3.7,"division facts",()=>{const a=rnd(3,9),b=rnd(3,9);return{q:`${a*b} ÷ ${a} = ?`,a:b,why:`Think: ${a} times what makes ${a*b}? ${a} × ${b} = ${a*b}.`}}],
-[4.0,"equal fractions",()=>{const[a,b]=[[1,2],[1,3],[2,3],[1,4],[3,4]][rnd(0,4)],k=rnd(2,4);return{q:`${a}/${b} = ?/${b*k}`,a:a*k,v:["bar",a,b],why:`Cut each part into ${k}. ${a} × ${k} = ${a*k}, so ${a}/${b} = ${a*k}/${b*k}.`}}],
-[4.3,"compare fractions",()=>{const b=shuffle([2,3,4,6,8]).slice(0,4).sort((x,y)=>x-y);return{q:"Which fraction is the biggest?",a:"1/"+b[0],o:b.slice(1).map(x=>"1/"+x),why:`Fewer parts means bigger parts. 1/${b[0]} is the biggest piece.`}}],
 [4.6,"area",()=>{const w=rnd(4,9),l=rnd(11,16);return{q:`A room is ${l} feet long and ${w} feet wide. How many square feet of carpet does it need?`,a:w*l,v:["rect",l,w],trap:{[2*(w+l)]:"That is around the edge. Carpet covers the inside."},why:`Break it up: 10 × ${w} = ${10*w}, and ${l-10} × ${w} = ${(l-10)*w}. Together: ${w*l}.`}}]]
 };
 function clockQ(h,m,wrong){
@@ -137,7 +132,7 @@ function picture(v){
 }
 /* ---------- the question screen ---------- */
 Object.keys(MATH).forEach(s=>{BANK[s]=MATH[s].map(([b,name,mk])=>({id:"m:"+s+":"+name,k:"math",b,name,mk,fresh:true}))});
-const mathSpoken=q=>q.replace(/−/g,"minus").replace(/×/g,"times").replace(/÷/g,"divided by").replace(/\+/g,"plus").replace(/=\s*\?/g,"equals what").replace(/=/g,"equals").replace(/\?\s*plus/,"what plus").replace(/plus \? /,"plus what ").replace(/, \?/,"");
+const mathSpoken=q=>q.replace(/= \?\/(\d+)/,(m,d)=>"equals how many "+(DEN[d]?parts(d):d+"ths")).replace(/−/g,"minus").replace(/×/g,"times").replace(/÷/g,"divided by").replace(/\+/g,"plus").replace(/=\s*\?/g,"equals what").replace(/=/g,"equals").replace(/\?\s*plus/,"what plus").replace(/plus \? /,"plus what ").replace(/, \?/,"");
 function mathQ(it,skill){
   const m=it.mk();
   const spoken=mathSpoken(m.q);

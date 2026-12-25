@@ -3,6 +3,9 @@
 ## Shipped in v1
 Rooms (Learn, Play, Make, Shlokas), Shlokas with family recordings, Move to another device, Kitchen, Crafts, Dress-up, Memory match, Fox and owl, Patterns, Pawn race.
 
+## Shipped in v1.7
+Fractions as their own Math skill, in Texas grade order, plus 4 fraction lessons.
+
 ## Shipped in v1.6
 Block pictures in Little Kid mode: 21 pictures in 4 levels, from colored outlines to filling a plain shape any way you like.
 
