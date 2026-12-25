@@ -11,6 +11,7 @@
  ONE.forEach(k=>A(`You colored the ${k}! Color the ${k}! Peekaboo! You found the ${k}! Where is the ${k}? Watch the ${k}! Good night, ${k}.`));
  for(const i in MENU){const[o,m]=MENU[i];range(1,5).forEach(n=>A(`The ${ONE[i]} is hungry! Give it ${NUMS[n]} ${n===1?o:m}! ${NUMS[n]}! Yum yum! The ${ONE[i]} is full!`))}
  COLORS.slice(0,7).forEach(c=>Object.keys(SHAPES3).filter(k=>k!=='oval').forEach(k=>A(`${c[0]} ${k}!`)));Object.keys(SHAPES3).forEach(k=>A(`That is the ${k} hole.`));A(MOVES.map(m=>m[1]));
+ A(Object.values(BLK).map(b=>b[0]+'!'),BPICS.map(p=>`Build the ${p.name}! Fill the ${p.name}! You built the ${p.name}!`),'Drag the blocks. Tap a block to turn it. You can use any blocks. That does not fit there. Turn it! Tap the block. Not there. Look at the shape. Harder blocks now!');
  A('5 minutes left',"1 minute left. Finish what you're doing.",BREAKS.map(b=>`Time for a break! ${b} Ask a grown-up if you want to play more.`),'This is how fast I talk.');
  // reading
  for(const it of BANK.words.concat(BANK.sentences.filter(x=>x.k==='choice')))A(it.q,it.why);

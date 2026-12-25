@@ -141,6 +141,7 @@ function littleReport(){
       return el("section",{class:"card"},el("h3",{},GAMES[g].name),ks.length?null:el("p",{class:"soft"},"Not played yet."),
         yes.length?el("div",{},el("b",{},"Usually gets"),chips(yes)):null,no.length?el("div",{},el("b",{},"Still learning"),chips(no)):null,
         ks.length&&LTIPS[g]?el("p",{},el("b",{},"Try together: "),LTIPS[g]):null)}),
+    S.blk&&Object.keys(S.blk.done||{}).length?el("section",{class:"card"},el("h3",{},"Block pictures"),el("p",{},`Pictures built: ${Object.values(S.blk.done).reduce((a,n)=>a+n,0)}. Playing now at ${S.blk.lv} of 4 stars. 1: colored, blocks ready to place. 2: colored, turn the blocks. 3: gray with lines. 4: only the outside shape. Tap the stars in the game to change it.`),el("p",{},el("b",{},"Try together: "),"Ask, \"Can you make that shape with different blocks?\" Two green triangles make a blue diamond.")):null,
     el("section",{class:"card"},el("h3",{},"Tips for this age"),el("p",{},"Sit together and talk about what you see. One or two animals is a good sitting. Goodnight Zoo is a gentle way to stop."),
       el("p",{},"To keep little fingers inside the app, turn on Guided Access: iPad Settings, then Accessibility, then Guided Access. Open Paper Zoo and press the top button (or Home button) three times to start it.")) ];
 }

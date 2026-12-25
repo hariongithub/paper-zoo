@@ -13,6 +13,7 @@ Every step folds one piece of a mystery origami animal.
 
 - `timer.js`: daily time limit, break screen, Learn first, and the grown-up check
 - `little-play.js`: open-ended play and more Find games for little ones
+- `blocks.js`: block pictures for little ones, in 4 levels (add a picture by adding a line)
 - `shlokas.js`, `shloka-data.js`: Hanuman Chalisa and short shlokas (off until a grown-up turns them on)
 - `move.js`: family voice recordings and moving a player to another device
 - `play.js`: memory match, fox and owl, patterns, pawn race

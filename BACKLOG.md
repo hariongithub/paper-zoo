@@ -3,6 +3,9 @@
 ## Shipped in v1
 Rooms (Learn, Play, Make, Shlokas), Shlokas with family recordings, Move to another device, Kitchen, Crafts, Dress-up, Memory match, Fox and owl, Patterns, Pawn race.
 
+## Shipped in v1.6
+Block pictures in Little Kid mode: 21 pictures in 4 levels, from colored outlines to filling a plain shape any way you like.
+
 ## Shipped in v1.5
 My look: 5 icon styles and 6 background colors for each child. Progress bars on the cards, and a Today strip with the days learned this week.
 
